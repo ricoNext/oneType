@@ -11,7 +11,7 @@
 }
 
 /* 顶部品牌标：应用图标（PNG 自带圆角与透明边距，故放大并取消原圆角裁切） */
-.topbar .brand-mark {
+.brand-mark {
   width: 32px;
   height: 32px;
   border-radius: 0;

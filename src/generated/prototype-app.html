@@ -3,28 +3,21 @@
     <button type="button" class="btn btn-icon mobile-files-btn" id="openFilesBtn" aria-label="打开文档列表" aria-controls="filesPanel" aria-expanded="false" title="文档列表">
       <svg class="od-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
     </button>
-    <div class="brand" data-tauri-drag-region><img class="brand-mark" src="__APP_ICON__" alt="" aria-hidden="true" data-tauri-drag-region><span data-tauri-drag-region>oneType</span></div>
+    
     <span class="topbar-status" data-tauri-drag-region id="topbarStatus" role="status" aria-live="polite"></span>
     <span class="od-fill" data-tauri-drag-region></span>
-    <button type="button" class="btn" id="navSettings" aria-label="设置" title="设置">
-      <svg class="od-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      <span>设置</span>
-    </button>
+    
   </header>
 
   <div class="workspace">
     <!-- File panel -->
     <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
     <aside class="sidebar" id="filesPanel" aria-label="文档列表">
-      <div class="sidebar-head">
+      <div class="sidebar-head" data-tauri-drag-region>
         <button type="button" class="btn btn-icon drawer-close" id="closeFilesBtn" aria-label="关闭文档列表" title="关闭文档列表">
           <svg class="od-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
-        <div class="od-row">
-          <button type="button" class="btn btn-primary btn-sm" id="newDocBtn">
-            <svg class="od-icon icon-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-            <span>新建文档</span>
-          </button>
+        <div class="od-row"><div class="brand" data-tauri-drag-region><img class="brand-mark" src="__APP_ICON__" alt="" aria-hidden="true" data-tauri-drag-region><span data-tauri-drag-region>oneType</span></div>
           <button type="button" class="btn btn-sm btn-icon" id="newFolderBtn" aria-label="新建文件夹" title="新建文件夹">
             <svg class="od-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v6M9 14h6"/></svg>
           </button>
@@ -33,8 +26,12 @@
       <ul class="file-list" id="fileList" aria-label="文件树"></ul>
       <div class="sidebar-empty" id="fileEmpty" hidden>
         <span>还没有文档</span>
-        <span>点击「新建文档」开始写作</span>
+        <span>在所选文件夹中添加 .md 文件后会显示在这里</span>
       </div>
+      <button type="button" class="btn sidebar-settings" id="navSettings" aria-label="设置" title="设置">
+      <svg class="od-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>设置</span>
+    </button>
     </aside>
 
     <!-- Editor view -->
@@ -91,6 +88,7 @@
     </main>
 
     <!-- Settings view -->
+    <dialog class="modal settings-modal" id="settingsDialog" aria-label="设置">
     <main class="settings" id="settingsView" hidden>
       <div class="settings-shell">
         <nav class="settings-tabs" role="tablist" aria-label="设置分类">
@@ -330,6 +328,7 @@
         </div>
       </div>
     </main>
+  </dialog>
   </div>
 
   <footer class="statusbar" id="statusbar" aria-label="文档状态">

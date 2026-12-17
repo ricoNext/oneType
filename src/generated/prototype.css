@@ -563,5 +563,35 @@ dialog.modal::backdrop { background: rgba(0, 0, 0, .32); backdrop-filter: blur(2
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
 
+/* 编辑区激活时不显示蓝色焦点框（全局 :focus-visible 会给 textarea 加 box-shadow，这里取消） */
+.editor:focus, .editor:focus-visible, .doc-title-input:focus, .doc-title-input:focus-visible { outline: none; box-shadow: none; }
+/* 侧栏底色比右侧编辑区略深，形成轻微区分 */
+.sidebar { background: #f0f0f3; }
+/* 侧栏头部：品牌标在左、新建文件夹图标在右 */
 .sidebar-head { flex-direction: row; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); flex-wrap: nowrap; }
 .sidebar-head .od-row { flex: 1 1 auto; justify-content: space-between; min-width: 0; }
+.sidebar-head .brand { font-size: 16px; min-width: 0; }
+/* 侧栏底部：设置入口 */
+.sidebar .sidebar-settings { margin: auto var(--sp-3) var(--sp-3); height: 40px; flex: none; justify-content: flex-start; padding: 0 14px; background: var(--bg); color: var(--text); border: 1px solid var(--border-soft); box-shadow: 0 1px 2px rgba(0, 0, 0, .04); font-size: var(--fs-sm); font-weight: 500; border-radius: var(--radius); }
+.sidebar .sidebar-settings .od-icon { --od-icon-size: 16px; color: var(--text-2); }
+@media (hover: hover) { .sidebar .sidebar-settings:hover { background: var(--surface-warm); border-color: var(--border); } }
+.sidebar .sidebar-settings:focus-visible { outline: none; box-shadow: var(--focus); }
+/* 左右布局（桌面端）：侧栏占满整列高度，右侧为编辑区 + 底部状态栏；顶部栏不再显示 */
+@media (min-width: 769px) {
+  .app { display: grid; grid-template-columns: 264px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .app .topbar { display: none; }
+  .workspace { display: contents; }
+  .sidebar { grid-column: 1; grid-row: 1 / span 2; }
+  .workspace > .main, .workspace > .settings { grid-column: 2; grid-row: 1; }
+  .statusbar { grid-column: 2; grid-row: 2; }
+  .sidebar-head { padding-top: 40px; }
+}
+/* 设置：以弹窗形式打开，编辑区与侧栏保持原样显示在弹窗后面 */
+.app[data-view="settings"] .sidebar { display: flex; }
+dialog.modal.settings-modal { width: min(980px, calc(100vw - 48px)); max-width: none; height: min(720px, calc(100dvh - 48px)); max-height: none; border-radius: 18px; overflow: hidden; }
+dialog.modal.settings-modal[open] { display: flex; flex-direction: column; }
+dialog.modal.settings-modal .settings { flex: 1; min-height: 0; overflow-y: auto; }
+@media (max-width: 768px) {
+  dialog.modal.settings-modal { width: 100vw; height: 100dvh; max-width: none; max-height: none; border-radius: 0; }
+}
+@media (min-width: 769px) and (max-width: 1024px) { .app { grid-template-columns: 216px minmax(0, 1fr); } }

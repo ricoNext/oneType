@@ -282,8 +282,7 @@ function restoreFocusAfterDialog() {
     return;
   }
   const cur = document.querySelector('.tree-item[aria-current="true"]') as HTMLElement | null;
-  if (cur) cur.focus();
-  else opt('newDocBtn')?.focus();
+  cur?.focus();
 }
 
 type SettingsTab = 'general' | 'editor' | 'source';
@@ -649,7 +648,7 @@ function renderFileList() {
     const spans = empty.querySelectorAll('span');
     if (spans.length >= 2) {
       spans[0].textContent = S.localDir ? '还没有文档' : '尚未打开文件夹';
-      spans[1].textContent = S.localDir ? '点击「新建文档」开始写作' : '在「设置 → 文档来源」中选择一个文件夹';
+      spans[1].textContent = S.localDir ? '在所选文件夹中添加 .md 文件后会显示在这里' : '在「设置 → 文档来源」中选择一个文件夹';
     }
   }
   renderPathTrail();
@@ -753,6 +752,12 @@ function renderView() {
   app.setAttribute('data-view', settings ? 'settings' : 'editor');
   setHidden('settingsView', !settings);
   setHidden('editorView', settings);
+  // 设置以弹窗形式打开：与 S.view 同步开关 <dialog>
+  const settingsDlg = opt<HTMLDialogElement>('settingsDialog');
+  if (settingsDlg) {
+    if (settings && !settingsDlg.open) settingsDlg.showModal();
+    else if (!settings && settingsDlg.open) settingsDlg.close();
+  }
   const nav = opt('navSettings');
   if (nav) {
     nav.setAttribute('aria-pressed', settings ? 'true' : 'false');
@@ -807,7 +812,7 @@ function renderEditor() {
     const pv = opt('preview');
     if (pv)
       pv.innerHTML = S.localDir
-        ? '<p class="md-empty">没有打开的文档，点击左侧「新建文档」。</p>'
+        ? '<p class="md-empty">没有打开的文档，请在左侧选择一个文档。</p>'
         : '<p class="md-empty">尚未打开文件夹，请在「设置 → 文档来源」中选择一个文件夹。</p>';
     setText('editStats', '');
     setText('previewStats', '');
@@ -961,15 +966,6 @@ function hasSameTitleInFolder(title: string, parentId: string | null, excludeId?
   return S.docs.some((d) => d.id !== excludeId && (d.parentId ?? null) === parentId && d.title === title);
 }
 
-/** 新建文档时用的默认名：同一文件夹下已有 unname.md 时依次变为 unname-2.md、unname-3.md ... */
-function defaultDocTitle(parentId: string | null): string {
-  if (!hasSameTitleInFolder(DEFAULT_DOC_TITLE, parentId)) return DEFAULT_DOC_TITLE;
-  const base = DEFAULT_DOC_TITLE.replace(/\.md$/i, '');
-  let n = 2;
-  while (hasSameTitleInFolder(`${base}-${n}.md`, parentId)) n += 1;
-  return `${base}-${n}.md`;
-}
-
 /** 停止输入一段时间后自动保存（防抖） */
 const AUTOSAVE_DELAY = 800;
 let autosaveTimer: number | null = null;
@@ -1114,53 +1110,6 @@ async function switchDoc(id: string, skipGuard?: boolean) {
   closeFileDrawer(false);
   renderFileList();
   renderEditor();
-}
-
-async function newDoc(parentId?: string | null) {
-  if (!activeRootId()) {
-    showToast('请先在「文档来源」中选择一个文件夹');
-    return;
-  }
-  await flushAutosave();
-  const pid = normalizeParent(parentId);
-  if (pid) S.expanded[pid] = true;
-  const dir = folderRelPath(pid);
-  // 文件名单独设置：先给默认名 unname.md，并把焦点放到标题栏且选中，方便直接改名
-  const title = defaultDocTitle(pid);
-  const content = '';
-  const rootId = activeRootId();
-  if (rootId) {
-    if (dir) await createFolderOnDisk(rootId, dir);
-    const newRel = dir ? `${dir}/${title}` : title;
-    const res = await writeFile(rootId, newRel, content, null);
-    if (!res.ok) {
-      showToast(res.error.message);
-      return;
-    }
-    void refreshGitStatus();
-  }
-  const doc: DocEntry = {
-    id: uid('d'),
-    title,
-    relPath: dir ? `${dir}/${title}` : title,
-    content,
-    updatedAt: Date.now(),
-    lastModified: Date.now(),
-    parentId: pid,
-  };
-  S.docs.unshift(doc);
-  S.dirty = false;
-  S.currentId = doc.id;
-  S.view = 'editor';
-  persist();
-  closeFileDrawer(false);
-  renderView();
-  renderFileList();
-  renderEditor();
-  const titleInput = opt<HTMLInputElement>('docTitle');
-  titleInput?.focus();
-  titleInput?.select();
-  showToast(pid ? `已在「${folderById(pid)!.name}」中新建文档` : '已新建文档');
 }
 
 function toggleFolder(folderId: string) {
@@ -1947,7 +1896,6 @@ function bindEvents() {
     renderView();
     if (S.view === 'editor') {
       document.querySelector<HTMLElement>('.tree-item[aria-current="true"]')?.focus();
-      opt('newDocBtn')?.focus();
     } else {
       focusSettingsPrimary();
     }
@@ -1964,11 +1912,17 @@ function bindEvents() {
     renderView();
     focusSettingsPrimary();
   });
+  // 设置弹窗被关闭（Esc、遮罩或按钮）时，回到编辑视图
+  opt<HTMLDialogElement>('settingsDialog')?.addEventListener('close', () => {
+    if (S.view !== 'settings') return;
+    S.view = 'editor';
+    renderView();
+    document.querySelector<HTMLElement>('.tree-item[aria-current="true"]')?.focus();
+  });
   opt('backToEditor')?.addEventListener('click', () => {
     S.view = 'editor';
     renderView();
     document.querySelector<HTMLElement>('.tree-item[aria-current="true"]')?.focus();
-    opt('newDocBtn')?.focus();
   });
   document.querySelectorAll<HTMLElement>('#settingsView [role="tab"]').forEach((tab) => {
     tab.addEventListener('click', () => {
@@ -2033,7 +1987,6 @@ function bindEvents() {
     const id = isFolder ? n.getAttribute('data-folder') : n.getAttribute('data-id');
     if (id) openNodeMenu(isFolder ? 'folder' : 'doc', id, r.left + 8, r.bottom);
   });
-  opt('newDocBtn')?.addEventListener('click', () => void newDoc(null));
   opt('newFolderBtn')?.addEventListener('click', () => openFolderDialog('create', null));
 
   opt('pullBtn')?.addEventListener('click', () => void doPull());
@@ -2120,7 +2073,6 @@ function openNodeMenu(type: 'folder' | 'doc', id: string, x: number, y: number) 
   if (!node) return;
   const actions: Array<{ label: string; danger?: boolean; run: () => void }> = isFolder
     ? [
-        { label: '在此新建文档', run: () => void newDoc(id) },
         { label: '在此新建文件夹', run: () => openFolderDialog('create', id) },
         { label: '重命名', run: () => openFolderDialog('rename', id) },
         { label: '移动到…', run: () => openMoveDialog('folder', id) },
