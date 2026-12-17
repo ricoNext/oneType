@@ -1,0 +1,129 @@
+/* 拉取 / 推送过程面板：固定在右下角，逐步显示 git 的执行过程 */
+.sync-progress {
+  position: fixed;
+  right: var(--sp-4);
+  bottom: var(--sp-4);
+  z-index: 40;
+  width: min(360px, calc(100vw - 32px));
+  max-height: min(60vh, 420px);
+  overflow: auto;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.sync-progress-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
+
+.sync-progress-title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.sync-progress-close {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: var(--fs-lg);
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+}
+
+.sync-progress-close:hover {
+  background: var(--surface-warm);
+  color: var(--text);
+}
+
+.sync-progress-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.sync-progress-step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  color: var(--text-2);
+}
+
+.sync-progress-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-top: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.sync-progress-icon.running {
+  color: var(--primary);
+}
+
+.sync-progress-icon.done {
+  color: var(--success);
+}
+
+.sync-progress-icon.error {
+  color: var(--danger);
+}
+
+.sync-progress-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.sync-progress-label {
+  color: var(--text);
+}
+
+.sync-progress-lines {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.sync-progress-message {
+  margin: var(--sp-2) 0 0;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.sync-progress-message.ok {
+  color: var(--success);
+}
+
+.sync-progress-message.error {
+  color: var(--danger);
+}
+
+@media (max-width: 640px) {
+  .sync-progress {
+    left: 12px;
+    right: 12px;
+    bottom: 56px;
+    width: auto;
+  }
+}

@@ -1,0 +1,244 @@
+/*
+ * Markdown 预览排版（#preview.preview）。
+ * 节奏参照 MiaoYan 的 Heti 排版：行高 1.64、字间距 0.02em、标题按正文字号的比例递减、
+ * 段落与块级元素以 em 为单位留白、引用为左侧细竖条。颜色与字体复用 prototype 的设计令牌。
+ * 本文件在 src/index.css 中排在 generated 样式之后，覆盖其中的 .preview 规则。
+ */
+
+.preview {
+  max-width: 72ch;
+  margin: 0 auto;
+  font-size: 17px;
+  line-height: 1.64;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  word-break: normal;
+  hyphens: auto;
+}
+
+.preview > :first-child {
+  margin-top: 0 !important;
+}
+
+.preview > :last-child {
+  margin-bottom: 0 !important;
+}
+
+/* 标题 */
+.preview h1,
+.preview h2,
+.preview h3,
+.preview h4,
+.preview h5,
+.preview h6 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  border-bottom: 0;
+  padding-bottom: 0;
+  margin: 1.3em 0 0.4em;
+}
+
+.preview h1 { font-size: 1.76em; margin-bottom: 0.45em; letter-spacing: -0.015em; }
+.preview h2 { font-size: 1.41em; letter-spacing: -0.01em; }
+.preview h3 { font-size: 1.18em; font-weight: 600; }
+.preview h4,
+.preview h5,
+.preview h6 { font-size: 1em; font-weight: 600; color: var(--text-2); }
+
+/* 段落与正文元素 */
+.preview p {
+  margin: 1.15em 0;
+  text-align: left;
+}
+
+.preview a {
+  color: var(--primary);
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .preview a:hover { text-decoration: underline; }
+}
+
+.preview strong { font-weight: 700; }
+.preview del { color: var(--muted); }
+
+.preview mark {
+  background: #fff1b8;
+  color: inherit;
+  padding: 0 2px;
+  border-radius: 3px;
+}
+
+.preview hr {
+  border: 0;
+  border-top: 1px solid var(--border-soft);
+  margin: 1.6em 0;
+}
+
+.preview details {
+  margin: 1.15em 0;
+}
+
+.preview summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.preview .md-empty {
+  color: var(--muted);
+}
+
+/* 列表：Tailwind preflight 会把 ul/ol 的 list-style 置为 none，这里显式恢复标记 */
+.preview ul,
+.preview ol {
+  margin: 1.15em 0;
+  padding-left: 1.6em;
+}
+
+.preview ul { list-style-type: disc; }
+.preview ul ul { list-style-type: circle; }
+.preview ul ul ul { list-style-type: square; }
+.preview ol { list-style-type: decimal; }
+
+.preview li {
+  margin: 0.2em 0;
+}
+
+.preview li > p {
+  margin: 0.2em 0;
+}
+
+.preview li.task-list-item {
+  list-style: none;
+  margin-left: -1.4em;
+  display: list-item;
+}
+
+.preview li.task-list-item input[type='checkbox'] {
+  margin: 0 0.5em 0 0;
+  vertical-align: -0.1em;
+  accent-color: var(--primary);
+}
+
+/* 引用：左侧 3px 细竖条，文字用次要色 */
+.preview blockquote {
+  position: relative;
+  margin: 1.15em 0;
+  padding: 0 0 0 14px;
+  color: var(--text-2);
+  border-left: 0;
+}
+
+.preview blockquote::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.4em;
+  bottom: 0.4em;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--border);
+}
+
+.preview blockquote p {
+  margin: 0.4em 0;
+}
+
+/* 行内代码与代码块 */
+.preview :not(pre) > code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  background: var(--panel);
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+
+.preview pre {
+  margin: 1.15em 0;
+  padding: 14px 16px;
+  background: var(--panel);
+  color: var(--text);
+  border-radius: 8px;
+  overflow-x: auto;
+  white-space: pre;
+  line-height: 1.6;
+}
+
+.preview pre code {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.86em;
+  line-height: 1.6;
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+/* 语法高亮（highlight.js 的 .hljs-* 类，颜色取自 MiaoYan 的浅色主题） */
+.preview .hljs { color: #24292e; }
+.preview .hljs-comment,
+.preview .hljs-quote { color: #6a737d; }
+.preview .hljs-keyword,
+.preview .hljs-selector-tag,
+.preview .hljs-doctag,
+.preview .hljs-deletion { color: #d73a49; }
+.preview .hljs-string,
+.preview .hljs-regexp { color: #032f62; }
+.preview .hljs-addition { color: #22863a; }
+.preview .hljs-number,
+.preview .hljs-literal,
+.preview .hljs-symbol,
+.preview .hljs-bullet { color: #005cc5; }
+.preview .hljs-title,
+.preview .hljs-section { color: #6f42c1; }
+.preview .hljs-attr,
+.preview .hljs-attribute,
+.preview .hljs-built_in,
+.preview .hljs-type { color: #e36209; }
+.preview .hljs-meta,
+.preview .hljs-tag { color: #22863a; }
+.preview .hljs-emphasis { font-style: italic; }
+.preview .hljs-strong { font-weight: 700; }
+
+/* 表格：外框与行分隔线，宽表格在自身区域内横向滚动 */
+.preview table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 1.15em 0;
+  font-size: 15px;
+}
+
+.preview th,
+.preview td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-soft);
+  vertical-align: top;
+}
+
+.preview th {
+  background: var(--surface-warm);
+  font-weight: 600;
+  color: var(--text-2);
+  border-bottom: 1px solid var(--border);
+}
+
+/* 图片：不超过容器宽度，圆角，无边框 */
+.preview img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1em 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+}

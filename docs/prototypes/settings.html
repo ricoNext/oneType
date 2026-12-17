@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>oneType · 设置页原型</title>
+    <!-- 复用应用的设计令牌与基础组件样式 -->
+    <link rel="stylesheet" href="../../src/generated/prototype-layout.css" />
+    <link rel="stylesheet" href="../../src/generated/prototype.css" />
+    <style>
+      /* ---------- 原型专用样式 ---------- */
+      html, body { height: 100%; margin: 0; }
+      .app { height: 100dvh; }
+      .proto-tag { font-size: var(--fs-xs); color: var(--muted); border: 1px solid var(--border); border-radius: var(--radius-pill); padding: 2px 8px; font-weight: 500; }
+
+      /* 顶部栏与下方设置页使用相同的两列网格：「返回编辑」位于右侧内容列的左边缘 */
+      .topbar { display: block; padding: 0; }
+      .topbar-inner {
+        display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--sp-5); align-items: center;
+        height: 56px; max-width: 960px; margin: 0 auto; padding: 0 var(--sp-5);
+      }
+      .topbar-main { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; }
+      /* 「返回编辑」位于设置内容区顶部，与下方卡片左边缘对齐 */
+      .settings-actions { margin-bottom: var(--sp-4); }
+      /* 「返回编辑」：普通文字链接，不使用按钮样式 */
+      .settings-back { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-md); color: var(--text-2); text-decoration: none; }
+      @media (hover: hover) { .settings-back:hover { color: var(--primary); } }
+      .settings-back:focus-visible { outline: none; box-shadow: var(--focus); border-radius: 4px; }
+
+      .settings-shell {
+        display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--sp-5);
+        max-width: 960px; margin: 0 auto; padding: var(--sp-6) var(--sp-5);
+      }
+
+      /* 左侧：设置分类（tabs） */
+      .settings-tabs { display: flex; flex-direction: column; gap: 2px; position: sticky; top: var(--sp-6); align-self: start; }
+      .settings-tab {
+        display: flex; align-items: center; height: 36px; padding: 0 12px; border: 0; background: transparent;
+        border-radius: var(--radius-sm); font-size: var(--fs-md); color: var(--text-2); cursor: pointer; text-align: left;
+      }
+      @media (hover: hover) { .settings-tab:hover { background: var(--border-soft); color: var(--text); } }
+      .settings-tab[aria-selected="true"] { background: var(--bg); color: var(--text); font-weight: 600; box-shadow: var(--elev-ring); }
+      .settings-tab:focus-visible { outline: none; box-shadow: var(--focus); }
+
+      /* 右侧：当前分类的设置项 */
+      .settings-panel { background: var(--bg); border: 1px solid var(--border-soft); border-radius: 18px; padding: var(--sp-2) var(--sp-5) var(--sp-3); }
+      .settings-panel[hidden] { display: none; }
+      .panel-head { padding: var(--sp-4) 0 var(--sp-2); }
+      .panel-head h2 { margin: 0; font-family: var(--font-display); font-size: 20px; font-weight: 600; line-height: 1.25; }
+      .panel-head p { margin: 4px 0 0; color: var(--muted); font-size: var(--fs-sm); }
+
+      .setting-item {
+        display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: var(--sp-4);
+        align-items: start; padding: var(--sp-4) 0; border-top: 1px solid var(--border-soft);
+      }
+      .setting-name { font-size: var(--fs-md); font-weight: 500; color: var(--text); }
+      .setting-desc { margin-top: 4px; font-size: var(--fs-sm); color: var(--muted); line-height: 1.5; }
+      .setting-control { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; min-width: 0; width: 100%; }
+      .setting-control .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+      .setting-control .input, .setting-control .select { width: 100%; }
+      .setting-control .row .select { width: auto; min-width: 180px; }
+      .unit { font-size: var(--fs-sm); color: var(--muted); }
+      .input.size { width: 72px; text-align: right; }
+
+      /* 分段按钮（文字版） */
+      .seg.seg-text button { width: auto; height: 28px; padding: 0 12px; font-size: var(--fs-sm); }
+
+      /* 开关 */
+      .toggle {
+        position: relative; width: 40px; height: 24px; flex: none; border: 0; border-radius: 12px;
+        background: var(--border); cursor: pointer; padding: 0; transition: background var(--dur-fast) var(--ease);
+      }
+      .toggle::after {
+        content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%;
+        background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); transition: transform var(--dur-fast) var(--ease);
+      }
+      .toggle[aria-checked="true"] { background: var(--primary); }
+      .toggle[aria-checked="true"]::after { transform: translateX(16px); }
+      .toggle:focus-visible { outline: none; box-shadow: var(--focus); }
+
+      /* 快捷键展示 */
+      .kbd { font-family: var(--mono); font-size: var(--fs-sm); color: var(--text); padding: 4px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-warm); }
+
+      /* 字体 / 代码预览 */
+      .sample {
+        width: 100%; box-sizing: border-box; border: 1px solid var(--border-soft); border-radius: 12px;
+        background: var(--surface-warm); padding: 12px 14px; color: var(--text); line-height: 1.6; margin: 0;
+      }
+      .sample-label { font-size: var(--fs-xs); color: var(--meta); margin-bottom: 4px; }
+      .sample.mono { font-family: var(--mono); font-size: 14px; }
+      .sample.reading { font-size: 16px; }
+      .sample.ui { font-size: 13px; }
+      .code-sample { white-space: pre; overflow-x: auto; font-family: var(--mono); font-size: 13px; }
+      .code-sample .line { display: block; }
+      .code-sample .ln { display: none; width: 2em; margin-right: 12px; text-align: right; color: var(--meta); user-select: none; }
+      .code-sample.show-lines .ln { display: inline-block; }
+      .code-sample.wrap-on { white-space: pre-wrap; word-break: break-all; }
+      .code-sample .kw { color: #d73a49; }
+      .code-sample .str { color: #032f62; }
+      .code-sample .fn { color: #6f42c1; }
+      .code-sample .cmt { color: var(--meta); }
+    </style>
+  </head>
+  <body>
+    <div class="app" id="app">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="brand"><img class="brand-mark" src="../../src/assets/app-icon.png" alt="" aria-hidden="true" style="width:32px;height:32px;border-radius:0;" /><span>oneType</span></div>
+          <div class="topbar-main">
+            <span class="proto-tag">设置页原型</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="settings" style="background: var(--panel);">
+        <div class="settings-shell">
+          <!-- 左侧：设置分类 -->
+          <nav class="settings-tabs" role="tablist" aria-label="设置分类">
+            <button type="button" role="tab" class="settings-tab" data-tab="general" id="tab-general" aria-controls="panel-general" aria-selected="true">通用</button>
+            <button type="button" role="tab" class="settings-tab" data-tab="editor" id="tab-editor" aria-controls="panel-editor" aria-selected="false" tabindex="-1">编辑器</button>
+          </nav>
+
+          <!-- 右侧：当前分类可设置的内容 -->
+          <div>
+            <div class="settings-actions">
+              <a class="settings-back" href="#">
+                <svg class="od-icon icon-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                <span>返回编辑</span>
+              </a>
+            </div>
+            <!-- 通用 -->
+            <section class="settings-panel" role="tabpanel" id="panel-general" aria-labelledby="tab-general" data-tab="general">
+              <header class="panel-head">
+                <h2>通用</h2>
+                <p>应用的外观、语言与全局快捷键。</p>
+              </header>
+
+              <div class="setting-item">
+                <div>
+                  <div class="setting-name">外观</div>
+                  <div class="setting-desc">应用的明暗主题，默认跟随 macOS 系统设置。</div>
+                </div>
+                <div class="setting-control">
+                  <div class="seg seg-text" role="group" aria-label="外观">
+                    <button type="button" aria-pressed="true">跟随系统</button>
+                    <button type="button" aria-pressed="false">浅色</button>
+                    <button type="button" aria-pressed="false">深色</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="setting-item">
+                <div>
+                  <div class="setting-name">语言</div>
+                  <div class="setting-desc">界面显示语言，切换后立即生效。</div>
+                </div>
+                <div class="setting-control">
+                  <select class="select" aria-label="语言">
+                    <option>简体中文</option>
+                    <option>繁體中文</option>
+                    <option>English</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="setting-item">
+                <div>
+                  <div class="setting-name">唤醒快捷键</div>
+                  <div class="setting-desc">在任意应用中按下快捷键，快速唤起 oneType 并新建文档。需要授予辅助功能权限。</div>
+                </div>
+                <div class="setting-control">
+                  <div class="row">
+                    <span class="kbd">⌥ Space</span>
+                    <button type="button" class="btn btn-sm">修改</button>
+                    <button type="button" class="toggle" role="switch" aria-checked="true" aria-label="启用唤醒快捷键"></button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 编辑器 -->
+            <section class="settings-panel" role="tabpanel" id="panel-editor" aria-labelledby="tab-editor" data-tab="editor" hidden>
+              <header class="panel-head">
+                <h2>编辑器</h2>
+                <p>Markdown 编辑、预览与代码块的显示方式。</p>
+              </header>
+
+              <div class="setting-item">
+                <div>
+                  <div class="setting-name">默认模式</div>
+                  <div class="setting-desc">打开文档时默认使用的视图模式，编辑时仍可随时切换。</div>
+                </div>
+                <div class="setting-control">
+                  <div class="seg seg-text" role="group" aria-label="默认模式">
+                    <button type="button" aria-pressed="true">分栏</button>
+                    <button type="button" aria-pressed="false">仅编辑</button>
+                    <button type="button" aria-pressed="false">仅预览</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="setting-item">
+                <div>
+                  <div class="setting-name">编辑字体</div>
+                  <div class="setting-desc">Markdown 源码编辑区使用的字体与字号。</div>
+                </div>
+                <div class="setting-control">
+                  <div class="row">
+                    <select class="select" aria-label="编辑字体" data-font-target="#sampleEditor">
+                      <option value="ui-monospace, 'SF Mono', Menlo, monospace">系统等宽 · SF Mono</option>
+                      <option value="Menlo, Monaco, monospace">Menlo</option>
+                      <option value="'Courier New', Courier, monospace">Courier New</option>
+                    </select>
+                    <input class="input size" type="number" min="10" max="28" value="14" aria-label="编辑字号" data-size-target="#sampleEditor" />
+                    <span class="unit">px</span>
+                  </div>
+                  <div class="sample mono" id="sampleEditor" style="width:100%">
+                    <div class="sample-label">预览</div>
+                    # 欢迎使用 oneType
+                  </div>
+                </div>
+              </div>
+
+              <div class="setting-item">
+                <div>
+                  <div class="setting-name">预览字体</div>
+                  <div class="setting-desc">实时预览中正文所用的字体与字号。</div>
+                </div>
+                <div class="setting-control">
+                  <div class="row">
+                    <select class="select" aria-label="预览字体" data-font-target="#sampleReading">
+                      <option value="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif">系统默认 · PingFang SC</option>
+                      <option value="'Songti SC', 'Noto Serif SC', serif">衬线 · Songti SC</option>
+                      <option value="'Helvetica Neue', Helvetica, Arial, sans-serif">无衬线 · Helvetica Neue</option>
+                    </select>
+                    <input class="input size" type="number" min="12" max="24" value="16" aria-label="预览字号" data-size-target="#sampleReading" />
+                    <span class="unit">px</span>
+                  </div>
+                  <div class="sample reading" id="sampleReading" style="width:100%">
+                    <div class="sample-label">预览</div>
+                    正文预览 Aa 你好 world，这是一段用于查看排版效果的示例文字。
+                  </div>
+                </div>
+              </div>
+
+              <div class="setting-item">
+                <div>
+                  <div class="setting-name">代码块展示</div>
+                  <div class="setting-desc">预览中代码块的高亮主题，以及是否显示行号、自动换行。</div>
+                </div>
+                <div class="setting-control">
+                  <div class="row">
+                    <select class="select" aria-label="高亮主题">
+                      <option>跟随外观</option>
+                      <option>浅色</option>
+                      <option>深色</option>
+                    </select>
+                  </div>
+                  <div class="row">
+                    <span class="unit">显示行号</span>
+                    <button type="button" class="toggle" role="switch" aria-checked="true" aria-label="显示行号" data-class-target="#codeSample" data-class="show-lines"></button>
+                    <span class="unit" style="margin-left:12px;">自动换行</span>
+                    <button type="button" class="toggle" role="switch" aria-checked="false" aria-label="自动换行" data-class-target="#codeSample" data-class="wrap-on"></button>
+                  </div>
+                  <pre class="code-sample show-lines" id="codeSample" style="width:100%; box-sizing:border-box; margin:0; border:1px solid var(--border-soft); border-radius:12px; background:var(--surface-warm); padding:12px 14px;"><span class="line"><span class="ln">1</span><span class="kw">function</span> <span class="fn">greet</span>(name) {</span><span class="line"><span class="ln">2</span>  <span class="kw">return</span> <span class="str">`你好，${name}，这是一行很长很长的示例代码用于演示自动换行的效果`</span>;</span><span class="line"><span class="ln">3</span>}</span><span class="line"><span class="ln">4</span><span class="cmt">// 示例代码块</span></span></pre>
+                </div>
+              </div>
+
+              <div class="setting-item">
+                <div>
+                  <div class="setting-name">界面字体</div>
+                  <div class="setting-desc">侧边栏、菜单与按钮所用的字体与字号。</div>
+                </div>
+                <div class="setting-control">
+                  <div class="row">
+                    <select class="select" aria-label="界面字体" data-font-target="#sampleUi">
+                      <option value="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif">系统默认 · PingFang SC</option>
+                      <option value="'Noto Sans SC', 'Helvetica Neue', sans-serif">思源黑体 · Noto Sans SC</option>
+                      <option value="'Helvetica Neue', Helvetica, Arial, sans-serif">Helvetica Neue</option>
+                    </select>
+                    <input class="input size" type="number" min="11" max="18" value="13" aria-label="界面字号" data-size-target="#sampleUi" />
+                    <span class="unit">px</span>
+                  </div>
+                  <div class="sample ui" id="sampleUi" style="width:100%">
+                    <div class="sample-label">预览</div>
+                    新建文档 · 文档列表 · 保存
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      // 分类切换（tabs）：支持 #editor 直接打开编辑器分类
+      const tabs = document.querySelectorAll('[role="tab"]');
+      const panels = document.querySelectorAll('[role="tabpanel"]');
+      function showTab(name) {
+        tabs.forEach((t) => {
+          const on = t.dataset.tab === name;
+          t.setAttribute('aria-selected', String(on));
+          t.tabIndex = on ? 0 : -1;
+        });
+        panels.forEach((p) => { p.hidden = p.dataset.tab !== name; });
+      }
+      tabs.forEach((t) => t.addEventListener('click', () => {
+        showTab(t.dataset.tab);
+        history.replaceState(null, '', '#' + t.dataset.tab);
+      }));
+      showTab(location.hash === '#editor' ? 'editor' : 'general');
+
+      // 分段按钮：单选
+      document.querySelectorAll('.seg').forEach((group) => {
+        group.addEventListener('click', (e) => {
+          const b = e.target.closest('button');
+          if (!b || !group.contains(b)) return;
+          group.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        });
+      });
+
+      // 开关：切换 aria-checked，并可切换目标元素的样式类（如显示行号）
+      document.querySelectorAll('.toggle').forEach((t) => {
+        t.addEventListener('click', () => {
+          const on = t.getAttribute('aria-checked') !== 'true';
+          t.setAttribute('aria-checked', String(on));
+          const target = t.dataset.classTarget && document.querySelector(t.dataset.classTarget);
+          if (target) target.classList.toggle(t.dataset.class, on);
+        });
+      });
+
+      // 字体：下拉切换后更新对应预览的字体
+      document.querySelectorAll('select[data-font-target]').forEach((s) => {
+        const apply = () => { document.querySelector(s.dataset.fontTarget).style.fontFamily = s.value; };
+        s.addEventListener('change', apply);
+        apply();
+      });
+
+      // 字号：输入后更新对应预览的字号
+      document.querySelectorAll('input[data-size-target]').forEach((i) => {
+        i.addEventListener('input', () => {
+          document.querySelector(i.dataset.sizeTarget).style.fontSize = i.value + 'px';
+        });
+      });
+    </script>
+  </body>
+</html>

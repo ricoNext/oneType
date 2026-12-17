@@ -1,0 +1,402 @@
+<div class="app" id="app" data-view="editor">
+  <header class="topbar" data-tauri-drag-region>
+    <button type="button" class="btn btn-icon mobile-files-btn" id="openFilesBtn" aria-label="打开文档列表" aria-controls="filesPanel" aria-expanded="false" title="文档列表">
+      <svg class="od-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <div class="brand" data-tauri-drag-region><img class="brand-mark" src="__APP_ICON__" alt="" aria-hidden="true" data-tauri-drag-region><span data-tauri-drag-region>oneType</span></div>
+    <span class="topbar-status" data-tauri-drag-region id="topbarStatus" role="status" aria-live="polite"></span>
+    <span class="od-fill" data-tauri-drag-region></span>
+    <button type="button" class="btn" id="navSettings" aria-label="设置" title="设置">
+      <svg class="od-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>设置</span>
+    </button>
+  </header>
+
+  <div class="workspace">
+    <!-- File panel -->
+    <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+    <aside class="sidebar" id="filesPanel" aria-label="文档列表">
+      <div class="sidebar-head">
+        <button type="button" class="btn btn-icon drawer-close" id="closeFilesBtn" aria-label="关闭文档列表" title="关闭文档列表">
+          <svg class="od-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <div class="od-row">
+          <button type="button" class="btn btn-primary btn-sm" id="newDocBtn">
+            <svg class="od-icon icon-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span>新建文档</span>
+          </button>
+          <button type="button" class="btn btn-sm btn-icon" id="newFolderBtn" aria-label="新建文件夹" title="新建文件夹">
+            <svg class="od-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v6M9 14h6"/></svg>
+          </button>
+        </div>
+      </div>
+      <ul class="file-list" id="fileList" aria-label="文件树"></ul>
+      <div class="sidebar-empty" id="fileEmpty" hidden>
+        <span>还没有文档</span>
+        <span>点击「新建文档」开始写作</span>
+      </div>
+    </aside>
+
+    <!-- Editor view -->
+    <main class="main" id="editorView">
+      <div class="doc-bar">
+        <button type="button" class="btn btn-icon mobile-back-btn" id="backToFilesBtn" aria-label="返回文档列表" title="返回文档列表">
+          <svg class="od-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
+        <label for="docTitle" class="doc-title-label">文档标题</label>
+        <input id="docTitle" class="doc-title-input" type="text" value="" autocomplete="off" spellcheck="false" aria-label="文档标题">
+        <span class="save-state" id="saveState" role="status" aria-live="polite"></span>
+        <div class="seg" role="group" aria-label="视图模式">
+          <button type="button" data-viewmode="split" aria-pressed="true" aria-label="分栏" title="分栏">
+            <svg class="od-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg>
+          </button>
+          <button type="button" data-viewmode="edit" aria-pressed="false" aria-label="仅编辑" title="仅编辑">
+            <svg class="od-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+          </button>
+          <button type="button" data-viewmode="preview" aria-pressed="false" aria-label="仅预览" title="仅预览">
+            <svg class="od-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div class="seg mobile-view-toggle" id="mobileViewToggle" role="group" aria-label="移动端显示方式：在编辑区查看 Markdown 源码或解析后的预览">
+          <button type="button" data-mobileview="source" aria-pressed="true" aria-label="Markdown 源码" title="以 Markdown 源码显示（可编辑）">
+            <svg class="od-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13 6l-2 12"/></svg>
+          </button>
+          <button type="button" data-mobileview="rendered" aria-pressed="false" aria-label="解析后预览" title="以解析后的预览显示">
+            <svg class="od-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>
+          </button>
+        </div>
+        <div class="doc-sync" id="docSync" role="group" aria-label="仓库同步" hidden>
+          <button type="button" class="btn btn-sm" id="docPullBtn" aria-label="拉取远端更新" title="拉取远端最新内容">
+            <svg class="od-icon icon-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+            <span class="doc-sync-label">拉取</span>
+          </button>
+          <button type="button" class="btn btn-sm btn-primary" id="docPushBtn" aria-label="推送更改" title="推送本地未推送的改动到远端">
+            <svg class="od-icon icon-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></svg>
+            <span class="doc-sync-label" id="docPushLabel">推送</span>
+          </button>
+        </div>
+      </div>
+      <div class="panes" id="panes">
+        <section class="pane pane-edit" id="paneEdit" aria-label="Markdown 编辑">
+          <div class="pane-head"><span>MARKDOWN</span><span id="editStats"></span></div>
+          <textarea class="editor" id="editor" spellcheck="false" placeholder="在这里输入 Markdown……" aria-label="Markdown 编辑区"></textarea>
+        </section>
+        <section class="pane pane-preview" id="panePreview" aria-label="实时预览">
+          <div class="pane-head"><span>预览</span><span id="previewStats"></span></div>
+          <div class="preview-scroll" id="previewScroll">
+            <article class="preview" id="preview" aria-live="off"></article>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Settings view -->
+    <main class="settings" id="settingsView" hidden>
+      <div class="settings-shell">
+        <nav class="settings-tabs" role="tablist" aria-label="设置分类">
+          <button type="button" role="tab" class="settings-tab" data-tab="general" id="tab-general" aria-controls="panel-general" aria-selected="true">通用</button>
+          <button type="button" role="tab" class="settings-tab" data-tab="editor" id="tab-editor" aria-controls="panel-editor" aria-selected="false" tabindex="-1">编辑器</button>
+          <button type="button" role="tab" class="settings-tab" data-tab="source" id="tab-source" aria-controls="panel-source" aria-selected="false" tabindex="-1">文档来源</button>
+        </nav>
+
+        <div class="settings-main">
+          <div class="settings-actions">
+            <button type="button" class="settings-back" id="backToEditor">
+              <svg class="od-icon icon-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+              <span>返回编辑</span>
+            </button>
+          </div>
+
+          <!-- 通用：设置项的功能暂未实现，控件保持禁用 -->
+          <section class="settings-panel" role="tabpanel" id="panel-general" aria-labelledby="tab-general" data-tab="general">
+            <header class="panel-head">
+              <h2>通用</h2>
+              <p>应用的外观、语言与全局快捷键。</p>
+            </header>
+
+            <div class="setting-item">
+              <div>
+                <div class="setting-name">外观</div>
+                <div class="setting-desc">应用的明暗主题，默认跟随 macOS 系统设置。</div>
+              </div>
+              <div class="setting-control">
+                <div class="seg seg-text" role="group" aria-label="外观">
+                  <button type="button" aria-pressed="true" disabled>跟随系统</button>
+                  <button type="button" aria-pressed="false" disabled>浅色</button>
+                  <button type="button" aria-pressed="false" disabled>深色</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <div>
+                <div class="setting-name">语言</div>
+                <div class="setting-desc">界面显示语言，切换后立即生效。</div>
+              </div>
+              <div class="setting-control">
+                <select class="select" aria-label="语言" disabled>
+                  <option>简体中文</option>
+                  <option>繁體中文</option>
+                  <option>English</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <div>
+                <div class="setting-name">唤醒快捷键</div>
+                <div class="setting-desc">在任意应用中按下快捷键，快速唤起 oneType 并新建文档。需要授予辅助功能权限。</div>
+              </div>
+              <div class="setting-control">
+                <div class="row">
+                  <span class="kbd">⌥ Space</span>
+                  <button type="button" class="btn btn-sm" disabled>修改</button>
+                  <button type="button" class="toggle" role="switch" aria-checked="true" aria-label="启用唤醒快捷键" disabled></button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 编辑器：设置项的功能暂未实现，控件保持禁用 -->
+          <section class="settings-panel" role="tabpanel" id="panel-editor" aria-labelledby="tab-editor" data-tab="editor" hidden>
+            <header class="panel-head">
+              <h2>编辑器</h2>
+              <p>Markdown 编辑、预览与代码块的显示方式。</p>
+            </header>
+
+            <div class="setting-item">
+              <div>
+                <div class="setting-name">默认模式</div>
+                <div class="setting-desc">打开文档时默认使用的视图模式，编辑时仍可随时切换。</div>
+              </div>
+              <div class="setting-control">
+                <div class="seg seg-text" role="group" aria-label="默认模式">
+                  <button type="button" aria-pressed="true" disabled>分栏</button>
+                  <button type="button" aria-pressed="false" disabled>仅编辑</button>
+                  <button type="button" aria-pressed="false" disabled>仅预览</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <div>
+                <div class="setting-name">编辑字体</div>
+                <div class="setting-desc">Markdown 源码编辑区使用的字体与字号。</div>
+              </div>
+              <div class="setting-control">
+                <div class="row">
+                  <select class="select" aria-label="编辑字体" disabled>
+                    <option>系统等宽 · SF Mono</option>
+                    <option>Menlo</option>
+                    <option>Courier New</option>
+                  </select>
+                  <input class="input size" type="number" min="10" max="28" value="14" aria-label="编辑字号" disabled />
+                  <span class="unit">px</span>
+                </div>
+                <div class="sample mono">
+                  <div class="sample-label">预览</div>
+                  # 欢迎使用 oneType
+                </div>
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <div>
+                <div class="setting-name">预览字体</div>
+                <div class="setting-desc">实时预览中正文所用的字体与字号。</div>
+              </div>
+              <div class="setting-control">
+                <div class="row">
+                  <select class="select" aria-label="预览字体" disabled>
+                    <option>系统默认 · PingFang SC</option>
+                    <option>衬线 · Songti SC</option>
+                    <option>无衬线 · Helvetica Neue</option>
+                  </select>
+                  <input class="input size" type="number" min="12" max="24" value="16" aria-label="预览字号" disabled />
+                  <span class="unit">px</span>
+                </div>
+                <div class="sample reading">
+                  <div class="sample-label">预览</div>
+                  正文预览 Aa 你好 world，这是一段用于查看排版效果的示例文字。
+                </div>
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <div>
+                <div class="setting-name">代码块展示</div>
+                <div class="setting-desc">预览中代码块的高亮主题，以及是否显示行号、自动换行。</div>
+              </div>
+              <div class="setting-control">
+                <div class="row">
+                  <select class="select" aria-label="高亮主题" disabled>
+                    <option>跟随外观</option>
+                    <option>浅色</option>
+                    <option>深色</option>
+                  </select>
+                </div>
+                <div class="row">
+                  <span class="unit">显示行号</span>
+                  <button type="button" class="toggle" role="switch" aria-checked="true" aria-label="显示行号" disabled></button>
+                  <span class="unit" style="margin-left:12px;">自动换行</span>
+                  <button type="button" class="toggle" role="switch" aria-checked="false" aria-label="自动换行" disabled></button>
+                </div>
+                <pre class="code-sample show-lines"><span class="line"><span class="ln">1</span><span class="kw">function</span> <span class="fn">greet</span>(name) {</span><span class="line"><span class="ln">2</span>  <span class="kw">return</span> <span class="str">'你好，' + name + '，这是一行很长很长的示例代码用于演示自动换行的效果'</span>;</span><span class="line"><span class="ln">3</span>}</span><span class="line"><span class="ln">4</span><span class="cmt">// 示例代码块</span></span></pre>
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <div>
+                <div class="setting-name">界面字体</div>
+                <div class="setting-desc">侧边栏、菜单与按钮所用的字体与字号。</div>
+              </div>
+              <div class="setting-control">
+                <div class="row">
+                  <select class="select" aria-label="界面字体" disabled>
+                    <option>系统默认 · PingFang SC</option>
+                    <option>思源黑体 · Noto Sans SC</option>
+                    <option>Helvetica Neue</option>
+                  </select>
+                  <input class="input size" type="number" min="11" max="18" value="13" aria-label="界面字号" disabled />
+                  <span class="unit">px</span>
+                </div>
+                <div class="sample ui">
+                  <div class="sample-label">预览</div>
+                  新建文档 · 文档列表 · 保存
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 文档来源：本地文件夹与 Git 同步 -->
+          <div class="settings-stack" role="tabpanel" id="panel-source" aria-labelledby="tab-source" data-tab="source" hidden>
+            <header class="panel-head">
+              <h2>文档来源 <span class="host-badge" id="hostBadge">浏览器模式</span></h2>
+              <p>选择文档所在的本地文件夹；文件夹是 git 仓库时可以同步。</p>
+            </header>
+
+            <!-- 本地文件夹：所有文档都保存在所选文件夹中 -->
+        <section class="card" aria-labelledby="sourceTitle">
+          <h2 id="sourceTitle">文档文件夹</h2>
+          <p class="card-desc">所有文档都保存在本机的一个文件夹中，应用读写其中的 .md / .markdown 文件。</p>
+          <div class="source-panel" id="localPanel">
+            <div class="folder-picker" id="folderPicker">
+              <span class="folder-picker-icon" aria-hidden="true">
+                <svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              </span>
+              <div class="folder-info">
+                <span class="folder-name" id="localFolderName">尚未选择文件夹</span>
+                <span class="folder-note" id="localFolderNote">点击右侧选择本机文件夹。原型仅记录文件夹名称，不读取或上传文件。</span>
+              </div>
+              <button type="button" class="btn" id="pickFolderBtn">选择文件夹</button>
+              <input type="file" id="folderInput" multiple webkitdirectory directory hidden aria-label="选择本地文件夹">
+            </div>
+            <div class="entity-preview" id="localPreview" hidden></div>
+            <div class="actions">
+              <button type="button" class="btn btn-primary" id="saveLocalBtn">使用该文件夹</button>
+              <span class="od-fill"></span>
+              <button type="button" class="btn btn-danger" id="clearLocalBtn">清除本地目录</button>
+            </div>
+            <div class="result" id="localResult" role="status" aria-live="polite" hidden></div>
+          </div>
+        </section>
+
+        <!-- Git 同步：文件夹是 git 仓库时才可用 -->
+        <section class="card" id="syncCard" aria-labelledby="syncTitle">
+          <h2 id="syncTitle">Git 同步</h2>
+          <p class="card-desc">文件夹是 git 仓库（存在 .git）时，可以手动拉取与推送 Markdown 文档。使用本机 git 的登录信息，应用不保存令牌。</p>
+          <div class="sync-meta">
+            <div class="stat"><span class="label">仓库状态</span><span class="value" id="statConn">未选择文件夹</span></div>
+            <div class="stat"><span class="label">分支</span><span class="value od-nowrap" id="statBranch">—</span></div>
+            <div class="stat"><span class="label">未推送</span><span class="value od-nowrap" id="statPending">0 篇</span></div>
+            <div class="stat"><span class="label">最近同步</span><span class="value od-nowrap" id="statLast">尚未同步</span></div>
+          </div>
+          <p class="card-desc" id="syncHint" hidden>当前文件夹不是 git 仓库（没有 .git）。在终端执行 git init 并添加远端后，即可在此拉取与推送。</p>
+          <div class="sync-actions">
+            <button type="button" class="btn btn-primary" id="pullBtn">
+              <svg class="od-icon icon-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+              <span>拉取更新</span>
+            </button>
+            <button type="button" class="btn" id="pushBtn">
+              <svg class="od-icon icon-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></svg>
+              <span>推送更改</span>
+            </button>
+          </div>
+          <div class="result" id="syncResult" role="status" aria-live="polite" hidden></div>
+          <ul class="log-list" id="logList" aria-label="同步记录" hidden></ul>
+          <p class="log-empty" id="logEmpty">暂无同步记录</p>
+        </section>
+      </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer class="statusbar" id="statusbar" aria-label="文档状态">
+    <span class="status-item" id="stUpdated" data-state="empty">
+      <svg class="od-icon status-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span id="stUpdatedText">未打开文档</span>
+    </span>
+    <span class="status-item" id="stSave" role="status" aria-live="polite">
+      <span class="status-dot" id="stSaveDot" aria-hidden="true"></span>
+      <span id="stSaveText"></span>
+    </span>
+    <span class="status-spacer"></span>
+    <span class="status-item status-path" id="stPath"></span>
+    <button type="button" class="status-item status-sync" id="stSync" aria-label="查看文档来源设置" title="文档来源设置">
+      <span class="status-dot" id="stSyncDot" aria-hidden="true"></span>
+      <span id="stSyncText">未连接仓库</span>
+    </button>
+  </footer>
+</div>
+
+<!-- Confirm dialog -->
+<dialog class="modal" id="confirmDialog" aria-labelledby="confirmTitle">
+  <div class="modal-inner">
+    <h2 id="confirmTitle">确认操作</h2>
+    <p id="confirmText"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="confirmCancel">取消</button>
+      <button type="button" class="btn btn-danger" id="confirmOk">确认</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- New folder dialog -->
+<dialog class="modal" id="folderDialog" aria-labelledby="folderTitle">
+  <div class="modal-inner">
+    <h2 id="folderTitle">新建文件夹</h2>
+    <p id="folderHint"></p>
+    <form id="folderForm" novalidate autocomplete="off">
+      <div class="field">
+        <label for="folderName">文件夹名称<span class="req" aria-hidden="true">*</span></label>
+        <input class="input" id="folderName" type="text" placeholder="例如 指南 / 产品" aria-required="true" aria-describedby="folderNameErr">
+        <span class="field-error" id="folderNameErr" role="alert" hidden></span>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="folderCancel">取消</button>
+        <button type="submit" class="btn btn-primary" id="folderOk">创建文件夹</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<!-- Move dialog -->
+<dialog class="modal" id="moveDialog" aria-labelledby="moveTitle">
+  <div class="modal-inner">
+    <h2 id="moveTitle">移动到</h2>
+    <p id="moveHint"></p>
+    <div class="field">
+      <label for="moveTarget">目标文件夹</label>
+      <select class="select" id="moveTarget"></select>
+      <span class="field-error" id="moveTargetErr" role="alert" hidden></span>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="moveCancel">取消</button>
+      <button type="button" class="btn btn-primary" id="moveOk">移动</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Conflict dialog -->
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>

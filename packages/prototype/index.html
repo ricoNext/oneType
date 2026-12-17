@@ -1,0 +1,3017 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="oneType">
+<link rel="manifest" href="manifest.webmanifest">
+<title>oneType · Markdown 文档工作台</title>
+<style>
+@layer od-layout {
+  [hidden]:not([hidden="until-found" i]) { display: none !important; }
+  dialog:not([open]) { display: none !important; }
+  :where(.od-stack,.od-row,.od-row-top,.od-cluster,.od-grid,.od-field,.od-stat,.od-cell,.od-tile) > :where(*) { min-width: 0; }
+  .od-stack   { display: flex; flex-direction: column; gap: var(--od-gap, 8px); }
+  .od-row     { display: flex; align-items: center; gap: var(--od-gap, 8px); }
+  .od-row-top { display: flex; align-items: flex-start; gap: var(--od-gap, 8px); }
+  .od-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--od-gap, 8px); }
+  .od-fill    { flex: 1 1 0; min-width: 0; }
+  .od-fixed   { flex: none; }
+  .od-grid    { display: grid; gap: var(--od-gap, 12px); grid-template-columns: repeat(var(--od-cols, 3), minmax(0, 1fr)); }
+  .od-stat, .od-field, .od-cell { display: grid; gap: var(--od-gap, 2px); }
+  :where(.od-stat,.od-field,.od-cell) > :where(*) { display: block; }
+  .od-tile { display: grid; grid-template-rows: auto 1fr; }
+  :where(.od-tile) > :where(*) { display: block; }
+  .od-media { display: block; width: 100%; height: auto; aspect-ratio: var(--od-ratio, auto); }
+  .od-media-cover { object-fit: cover; }
+  .od-icon { display: inline-block; inline-size: var(--od-icon-size, 1em); block-size: var(--od-icon-size, 1em); flex: none; }
+  .od-truncate { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .od-clamp-2, .od-clamp-3 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+  .od-clamp-2 { -webkit-line-clamp: 2; }
+  .od-clamp-3 { -webkit-line-clamp: 3; }
+  .od-lines-2 { min-height: calc(2 * 1.4em); }
+  .od-nowrap  { white-space: nowrap; }
+  .od-keep    { word-break: keep-all; overflow-wrap: anywhere; }
+  .od-screen { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+  .od-scroll { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+  .od-rail { display: flex; gap: var(--od-gap, 8px); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+             padding-inline: var(--od-rail-pad, 16px); scroll-padding-inline: var(--od-rail-pad, 16px); }
+  .od-rail::-webkit-scrollbar { display: none; }
+  :where(.od-rail) > :where(*) { flex: none; scroll-snap-align: start; }
+  :where(.od-rail) > :where(:last-child) { margin-inline-end: var(--od-rail-pad, 16px); }
+  .od-spacer { flex: none; visibility: hidden; pointer-events: none; }
+  .od-touch  { min-width: 44px; min-height: 44px; }
+}
+:root [hidden]:where(:not([hidden="until-found" i])) { display: none; }
+</style>
+<style>
+/* ============================================================
+   Design System — Apple-inspired
+   Neutral triad + single Action Blue, SF-style type stack,
+   capsule CTAs, border-led fields, restrained elevation.
+   ============================================================ */
+:root {
+  /* Surface */
+  --bg: #ffffff;
+  --panel: #f5f5f7;
+  --surface-warm: #fbfbfd;
+  /* Foreground ramp */
+  --text: #1d1d1f;
+  --text-2: #424245;
+  --muted: #6e6e73;
+  --meta: #86868b;
+  /* Border */
+  --border: #d2d2d7;
+  --border-soft: #e8e8ed;
+  /* Accent */
+  --primary: #0071e3;
+  --primary-hover: #0077ed;
+  --primary-active: #0066cc;
+  --primary-soft: #eaf4ff;
+  /* Semantic (used sparingly) */
+  --success: #1c7c3d;
+  --success-bg: #e8f5ec;
+  --danger: #c81e1e;
+  --danger-bg: #fdecec;
+  --warn: #8a5300;
+  --warn-bg: #fff4e0;
+  /* Radius tiers */
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-field: 10px;
+  --radius-pill: 980px;
+  /* Type */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Icons", "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "SFMono-Regular", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+  --fs-xs: 12px; --fs-sm: 13px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 20px; --fs-2xl: 28px;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+  /* Motion */
+  --dur: 220ms;
+  --dur-fast: 150ms;
+  --ease: cubic-bezier(0.28, 0, 0.22, 1);
+  /* Elevation & focus */
+  --elev-ring: 0 0 0 1px var(--border);
+  --elev-raised: 0 12px 32px rgba(0, 0, 0, 0.08);
+  --focus: 0 0 0 4px rgba(0, 113, 227, 0.35);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; font-family: var(--font); font-size: var(--fs-md); line-height: 1.5;
+  color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.01em;
+}
+button, input, textarea, select { font: inherit; color: inherit; }
+:focus-visible { outline: none; box-shadow: var(--focus); border-radius: var(--radius-sm); }
+[hidden] { display: none !important; }
+
+/* ---------- Buttons: capsule / compact ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 34px; padding: 0 18px; border: 1px solid transparent; border-radius: var(--radius-pill);
+  background: var(--panel); color: var(--text); font-size: var(--fs-md); font-weight: 500; cursor: pointer; white-space: nowrap;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+@media (hover: hover) { .btn:hover { background: var(--border-soft); } }
+.btn:active { transform: scale(0.98); }
+.btn:focus-visible { outline: none; box-shadow: var(--focus); }
+.btn-primary { background: var(--primary); color: #fff; }
+@media (hover: hover) { .btn-primary:hover { background: var(--primary-hover); } }
+.btn-primary:active { background: var(--primary-active); }
+.btn-danger { background: transparent; color: var(--danger); box-shadow: inset 0 0 0 1px var(--border); }
+@media (hover: hover) { .btn-danger:hover { background: var(--danger-bg); color: var(--danger); } }
+.btn-sm { height: 30px; padding: 0 14px; font-size: var(--fs-sm); }
+.btn-icon { width: 34px; padding: 0; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+@media (hover: hover) { .btn:disabled:hover { background: var(--panel); } .btn-primary:disabled:hover { background: var(--primary); } }
+
+.icon { --od-icon-size: 16px; }
+.icon-14 { --od-icon-size: 14px; }
+
+/* ---------- App shell ---------- */
+.app { display: flex; flex-direction: column; height: 100dvh; min-height: 480px; background: var(--bg); }
+.topbar {
+  display: flex; align-items: center; gap: var(--sp-3); height: 56px; padding: 0 var(--sp-5);
+  background: var(--bg); border-bottom: 1px solid var(--border-soft); flex: none;
+  position: relative; z-index: 2;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 600; font-size: 18px; letter-spacing: -0.015em; }
+.brand-mark { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; background: var(--text); color: #fff; font-size: 13px; font-weight: 600; letter-spacing: -0.02em; border-radius: 8px; }
+.repo-chip {
+  display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 14px 0 12px; border: 1px solid var(--border);
+  background: var(--bg); border-radius: var(--radius-pill); font-size: var(--fs-sm); color: var(--text-2); cursor: pointer;
+  max-width: 300px; transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+@media (hover: hover) { .repo-chip:hover { border-color: var(--meta); background: var(--surface-warm); color: var(--text); } }
+.repo-chip:focus-visible { box-shadow: var(--focus); }
+.repo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--meta); flex: none; }
+.repo-dot.on { background: var(--success); }
+.repo-dot.local { background: var(--primary); }
+.topbar-status { font-size: var(--fs-sm); color: var(--muted); }
+.workspace { flex: 1; display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: 0; }
+.app[data-view="settings"] .workspace { grid-template-columns: minmax(0, 1fr); }
+
+/* ---------- File panel ---------- */
+.sidebar { display: flex; flex-direction: column; border-right: 1px solid var(--border-soft); background: var(--panel); min-height: 0; }
+.app[data-view="settings"] .sidebar { display: none; }
+.sidebar-head { padding: var(--sp-4) var(--sp-3) var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-2); }
+.sidebar-title { display: flex; align-items: center; justify-content: space-between; font-size: var(--fs-xs); color: var(--muted); letter-spacing: .02em; font-weight: 600; text-transform: uppercase; }
+.file-list { list-style: none; margin: 0; padding: var(--sp-1) var(--sp-2) var(--sp-3); overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 1px; }
+.tree { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+.tree .tree { padding-left: 16px; margin-top: 1px; margin-left: 10px; border-left: 1px solid var(--border-soft); }
+.tree-row { display: flex; align-items: center; gap: 2px; }
+.tree-toggle { width: 24px; height: 30px; flex: none; display: inline-flex; align-items: center; justify-content: center; border: 0; background: transparent; border-radius: var(--radius-sm); cursor: pointer; color: var(--meta); padding: 0; transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease); }
+@media (hover: hover) { .tree-toggle:hover { background: var(--border-soft); color: var(--text); } }
+.tree-toggle:focus-visible { outline: none; box-shadow: var(--focus); }
+.tree-toggle svg { transition: transform var(--dur) var(--ease); }
+.tree-toggle[aria-expanded="true"] svg { transform: rotate(90deg); }
+.tree-spacer { width: 24px; flex: none; }
+.tree-item { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; padding: 6px 8px; border: 0; border-radius: var(--radius-sm); background: transparent; text-align: left; cursor: pointer; user-select: none; -webkit-user-select: none; transition: background var(--dur-fast) var(--ease); }
+.tree-item.is-context { background: var(--border-soft); }
+@media (hover: hover) { .tree-item:hover { background: var(--border-soft); } }
+.tree-item[aria-current="true"] { background: var(--primary-soft); }
+.tree-item:focus-visible { outline: none; box-shadow: var(--focus); }
+.tree-icon { --od-icon-size: 15px; color: var(--muted); }
+.tree-item[aria-current="true"] .tree-icon { color: var(--primary); }
+.tree-name { display: block; flex: 1; min-width: 0; font-size: var(--fs-md); color: var(--text); font-weight: 400; line-height: 1.4; }
+.tree-item[aria-current="true"] .tree-name { color: var(--primary); font-weight: 600; }
+.tree-item.is-folder .tree-name { font-weight: 600; }
+.tree-dirty { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); flex: none; }
+.tree-more { flex: none; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: var(--radius-pill); background: transparent; padding: 0; cursor: pointer; color: var(--meta); opacity: 0; transition: opacity var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease); }
+.tree-row:hover .tree-more, .tree-row:focus-within .tree-more, .tree-more[aria-expanded="true"] { opacity: 1; }
+@media (hover: hover) { .tree-more:hover { background: var(--bg); color: var(--text); box-shadow: var(--elev-ring); } }
+.tree-more:focus-visible { outline: none; opacity: 1; box-shadow: var(--focus); }
+@media (hover: none) { .tree-more { opacity: 1; width: 36px; height: 36px; } }
+/* ---------- Context menu ---------- */
+.context-menu {
+  position: fixed; z-index: 60; min-width: 188px; padding: 4px; margin: 0;
+  background: var(--bg); border: 1px solid var(--border-soft); border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.06);
+  transform-origin: top left; animation: menuIn var(--dur-fast) var(--ease);
+}
+@keyframes menuIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+.context-menu .cm-head { display: block; padding: 6px 10px 4px; font-size: var(--fs-xs); color: var(--muted); font-weight: 600; }
+.context-menu .cm-item {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 10px; border: 0; border-radius: 8px;
+  background: transparent; text-align: left; cursor: pointer; font-size: var(--fs-md); color: var(--text);
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+@media (hover: hover) { .context-menu .cm-item:hover { background: var(--primary-soft); color: var(--primary); } }
+.context-menu .cm-item:focus-visible { outline: none; box-shadow: var(--focus); }
+.context-menu .cm-item .cm-icon { --od-icon-size: 15px; color: var(--meta); }
+@media (hover: hover) { .context-menu .cm-item:hover .cm-icon { color: var(--primary); } }
+.context-menu .cm-item.danger { color: var(--danger); }
+@media (hover: hover) { .context-menu .cm-item.danger:hover { background: var(--danger-bg); color: var(--danger); } }
+.context-menu .cm-item.danger .cm-icon { color: var(--danger); }
+.context-menu .cm-sep { height: 1px; margin: 4px 6px; background: var(--border-soft); border: 0; }
+.tree-path { padding: var(--sp-2) var(--sp-4); font-size: var(--fs-xs); color: var(--muted); border-top: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft); display: flex; align-items: center; gap: 4px; flex-wrap: wrap; min-height: 30px; background: var(--surface-warm); }
+.tree-path[hidden] { display: none; }
+.tree-path .crumb { color: var(--muted); }
+.tree-path .crumb.current { color: var(--text-2); font-weight: 500; }
+.sidebar-empty { padding: var(--sp-5) var(--sp-4); text-align: center; color: var(--muted); font-size: var(--fs-sm); display: flex; flex-direction: column; gap: var(--sp-2); align-items: center; }
+
+/* ---------- Editor area ---------- */
+.main { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--bg); }
+.doc-bar { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-4); border-bottom: 1px solid var(--border-soft); flex-wrap: wrap; background: var(--bg); }
+.doc-sync { display: flex; align-items: center; gap: var(--sp-1); flex: none; }
+.doc-title-label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.doc-title-input {
+  flex: 1 1 160px; min-width: 0; height: 34px; padding: 0 10px; border: 1px solid transparent; border-radius: var(--radius-field);
+  background: transparent; font-family: var(--font-display); font-size: 16px; font-weight: 600; letter-spacing: -0.015em; color: var(--text);
+  transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.doc-title-input:focus { outline: none; border-color: var(--primary); box-shadow: var(--focus); background: var(--bg); }
+.save-state { font-size: var(--fs-sm); color: var(--muted); padding: 0 4px; white-space: nowrap; }
+.save-state.dirty { color: var(--warn); }
+.seg { display: inline-flex; background: var(--panel); border-radius: var(--radius-pill); padding: 2px; gap: 2px; }
+.seg button { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 28px; padding: 0; border: 0; background: transparent; font-size: var(--fs-sm); font-weight: 500; cursor: pointer; color: var(--text-2); border-radius: var(--radius-pill); transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease); }
+.seg button .od-icon { --od-icon-size: 16px; }
+.seg button[aria-pressed="true"] { background: var(--bg); color: var(--text); box-shadow: var(--elev-ring); font-weight: 600; }
+@media (hover: hover) { .seg button:not([aria-pressed="true"]):hover { color: var(--text); background: var(--border-soft); } }
+.seg button:focus-visible { outline: none; box-shadow: var(--focus); }
+
+.panes { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 0; }
+.panes.view-edit { grid-template-columns: minmax(0, 1fr); }
+.panes.view-edit .pane-preview { display: none; }
+.panes.view-preview { grid-template-columns: minmax(0, 1fr); }
+.panes.view-preview .pane-edit { display: none; }
+.pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.pane-edit { border-right: 1px solid var(--border-soft); }
+.panes.view-edit .pane-edit { border-right: 0; }
+.pane-head { display: flex; align-items: center; justify-content: space-between; height: 36px; padding: 0 var(--sp-5); background: var(--surface-warm); border-bottom: 1px solid var(--border-soft); font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; flex: none; }
+.editor {
+  flex: 1; width: 100%; padding: var(--sp-5) var(--sp-5); border: 0; resize: none; outline: none;
+  font-family: var(--mono); font-size: var(--fs-md); line-height: 1.8; color: var(--text); background: var(--bg); tab-size: 2;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.editor::placeholder { color: var(--meta); }
+.preview-scroll { flex: 1; overflow-y: auto; padding: var(--sp-6) var(--sp-6); }
+.preview { max-width: 72ch; margin: 0 auto; font-size: 17px; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; letter-spacing: -0.01em; }
+.preview h1 { font-family: var(--font-display); font-size: 34px; font-weight: 700; line-height: 1.1; letter-spacing: -0.015em; margin: 0 0 var(--sp-4); padding-bottom: var(--sp-3); border-bottom: 1px solid var(--border-soft); }
+.preview h2 { font-family: var(--font-display); font-size: 26px; font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; margin: var(--sp-5) 0 var(--sp-3); }
+.preview h3 { font-family: var(--font-display); font-size: 20px; font-weight: 600; line-height: 1.25; margin: var(--sp-4) 0 var(--sp-2); }
+.preview h4, .preview h5, .preview h6 { font-family: var(--font-display); font-size: 17px; font-weight: 600; margin: var(--sp-4) 0 var(--sp-2); color: var(--text-2); }
+.preview p { margin: 0 0 var(--sp-3); }
+.preview a { color: var(--primary); text-decoration: none; }
+@media (hover: hover) { .preview a:hover { color: var(--primary-active); text-decoration: underline; text-underline-offset: 3px; } }
+.preview ul, .preview ol { margin: 0 0 var(--sp-3); padding-left: 1.6em; }
+.preview li { margin: 3px 0; }
+.preview li.task { list-style: none; margin-left: -1.4em; display: flex; gap: 8px; align-items: flex-start; }
+.preview li.task input { margin-top: 6px; accent-color: var(--primary); }
+.preview blockquote { margin: 0 0 var(--sp-3); padding: var(--sp-1) var(--sp-4); border-left: 3px solid var(--border); color: var(--muted); }
+.preview code.inline { font-family: var(--mono); font-size: .86em; background: var(--panel); border-radius: 6px; padding: 2px 6px; }
+.preview pre { margin: 0 0 var(--sp-4); padding: var(--sp-4) var(--sp-5); background: #1d1d1f; color: #f5f5f7; border-radius: var(--radius); overflow-x: auto; }
+.preview pre code { font-family: var(--mono); font-size: 13px; line-height: 1.7; white-space: pre; }
+.preview hr { border: 0; border-top: 1px solid var(--border-soft); margin: var(--sp-5) 0; }
+.preview img { display: block; max-width: 100%; height: auto; margin: var(--sp-3) 0; border: 1px solid var(--border-soft); border-radius: var(--radius-sm); }
+.preview table { border-collapse: collapse; width: 100%; margin: 0 0 var(--sp-4); font-size: var(--fs-md); display: block; overflow-x: auto; }
+.preview th, .preview td { border-bottom: 1px solid var(--border-soft); padding: 10px 12px; text-align: left; vertical-align: top; }
+.preview th { background: var(--surface-warm); font-weight: 600; color: var(--text-2); border-bottom: 1px solid var(--border); }
+.preview .md-empty { color: var(--muted); }
+.preview mark { background: #fff1b8; padding: 0 2px; border-radius: 3px; }
+
+/* ---------- Settings ---------- */
+.settings { flex: 1; overflow-y: auto; background: var(--panel); }
+/* 设置页：左侧分类 + 右侧内容（布局与控件样式来自原型 docs/prototypes/settings.html） */
+.settings-shell { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--sp-5); max-width: 960px; margin: 0 auto; padding: var(--sp-6) var(--sp-5); align-items: start; }
+.settings-main { min-width: 0; }
+.settings-tabs { display: flex; flex-direction: column; gap: 2px; position: sticky; top: var(--sp-6); align-self: start; }
+.settings-tab { display: flex; align-items: center; height: 36px; padding: 0 12px; border: 0; background: transparent; border-radius: var(--radius-sm); font-size: var(--fs-md); color: var(--text-2); cursor: pointer; text-align: left; }
+@media (hover: hover) { .settings-tab:hover { background: var(--border-soft); color: var(--text); } }
+.settings-tab[aria-selected="true"] { background: var(--bg); color: var(--text); font-weight: 600; box-shadow: var(--elev-ring); }
+.settings-tab:focus-visible { outline: none; box-shadow: var(--focus); }
+.settings-actions { margin-bottom: var(--sp-4); }
+.settings-back { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: transparent; font: inherit; font-size: var(--fs-md); color: var(--text-2); cursor: pointer; }
+@media (hover: hover) { .settings-back:hover { color: var(--primary); } }
+.settings-back:focus-visible { outline: none; box-shadow: var(--focus); border-radius: 4px; }
+.settings-panel { background: var(--bg); border: 1px solid var(--border-soft); border-radius: 18px; padding: var(--sp-2) var(--sp-5) var(--sp-3); }
+.settings-panel[hidden], .settings-stack[hidden] { display: none; }
+.settings-stack { min-width: 0; }
+.settings-stack > .panel-head { padding: 0 0 var(--sp-4); }
+.panel-head { padding: var(--sp-4) 0 var(--sp-2); }
+.panel-head h2 { margin: 0; font-family: var(--font-display); font-size: 20px; font-weight: 600; line-height: 1.25; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.panel-head p { margin: 4px 0 0; color: var(--muted); font-size: var(--fs-sm); }
+.setting-item { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: var(--sp-4); align-items: start; padding: var(--sp-4) 0; border-top: 1px solid var(--border-soft); }
+.setting-name { font-size: var(--fs-md); font-weight: 500; color: var(--text); }
+.setting-desc { margin-top: 4px; font-size: var(--fs-sm); color: var(--muted); line-height: 1.5; }
+.setting-control { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; min-width: 0; width: 100%; }
+.setting-control .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.setting-control .input, .setting-control .select { width: 100%; }
+.setting-control .row .select { width: auto; min-width: 180px; }
+.unit { font-size: var(--fs-sm); color: var(--muted); }
+.input.size { width: 72px; text-align: right; }
+.settings-panel .seg.seg-text button { width: auto; height: 28px; padding: 0 12px; font-size: var(--fs-sm); }
+.toggle { position: relative; width: 40px; height: 24px; flex: none; border: 0; border-radius: 12px; background: var(--border); cursor: pointer; padding: 0; transition: background var(--dur-fast) var(--ease); }
+.toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); transition: transform var(--dur-fast) var(--ease); }
+.toggle[aria-checked="true"] { background: var(--primary); }
+.toggle[aria-checked="true"]::after { transform: translateX(16px); }
+.toggle:focus-visible { outline: none; box-shadow: var(--focus); }
+.kbd { font-family: var(--mono); font-size: var(--fs-sm); color: var(--text); padding: 4px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-warm); }
+.sample { width: 100%; box-sizing: border-box; border: 1px solid var(--border-soft); border-radius: 12px; background: var(--surface-warm); padding: 12px 14px; color: var(--text); line-height: 1.6; margin: 0; }
+.sample-label { font-size: var(--fs-xs); color: var(--meta); margin-bottom: 4px; }
+.sample.mono { font-family: var(--mono); font-size: 14px; }
+.sample.reading { font-size: 16px; }
+.sample.ui { font-size: 13px; }
+.code-sample { width: 100%; box-sizing: border-box; margin: 0; border: 1px solid var(--border-soft); border-radius: 12px; background: var(--surface-warm); padding: 12px 14px; white-space: pre; overflow-x: auto; font-family: var(--mono); font-size: 13px; }
+.code-sample .line { display: block; }
+.code-sample .ln { display: none; width: 2em; margin-right: 12px; text-align: right; color: var(--meta); user-select: none; }
+.code-sample.show-lines .ln { display: inline-block; }
+.code-sample .kw { color: #d73a49; }
+.code-sample .str { color: #032f62; }
+.code-sample .fn { color: #6f42c1; }
+.code-sample .cmt { color: var(--meta); }
+/* 暂未实现的设置项：控件保持禁用样式 */
+.settings-panel :is(button, select, input):disabled { opacity: .45; cursor: not-allowed; }
+@media (max-width: 768px) {
+  .settings-shell { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); padding: var(--sp-4); }
+  .settings-tabs { position: static; flex-direction: row; overflow-x: auto; gap: 4px; }
+  .settings-tab { flex: none; min-height: 44px; }
+  .settings-panel { padding: var(--sp-2) var(--sp-4) var(--sp-3); }
+  .setting-item { grid-template-columns: minmax(0, 1fr); }
+  .setting-control { align-items: stretch; }
+  .setting-control .row { justify-content: flex-start; }
+  .settings-back { min-height: 44px; }
+}
+.host-badge { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: var(--radius-pill); background: var(--panel); color: var(--muted); font-family: var(--font); font-size: 11px; font-weight: 600; letter-spacing: 0; vertical-align: middle; }
+.card { background: var(--bg); border: 1px solid var(--border-soft); border-radius: 18px; padding: var(--sp-5); margin-bottom: var(--sp-4); }
+.card h2 { margin: 0 0 var(--sp-1); font-family: var(--font-display); font-size: 20px; font-weight: 600; line-height: 1.25; }
+.card .card-desc { margin: 0 0 var(--sp-4); color: var(--muted); font-size: var(--fs-sm); }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); }
+.field { display: grid; gap: 6px; }
+.field.full { grid-column: 1 / -1; }
+.field label, .field .label { font-size: var(--fs-sm); font-weight: 500; color: var(--text); }
+.field label .req { color: var(--danger); margin-left: 2px; }
+.field .hint { font-size: var(--fs-xs); color: var(--muted); line-height: 1.5; }
+.input, .select {
+  height: 40px; width: 100%; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-field); background: var(--bg);
+  font-size: var(--fs-md); color: var(--text); transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+@media (hover: hover) { .input:hover, .select:hover { border-color: var(--meta); } }
+.input:focus, .select:focus { outline: none; border-color: var(--primary); box-shadow: var(--focus); }
+.input::placeholder { color: var(--meta); }
+.input[aria-invalid="true"] { border-color: var(--danger); }
+.input[aria-invalid="true"]:focus { box-shadow: 0 0 0 4px rgba(200, 30, 30, 0.18); }
+.select { appearance: none; padding-right: 32px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%236e6e73' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+.field-error { display: flex; align-items: flex-start; gap: 4px; font-size: var(--fs-xs); color: var(--danger); line-height: 1.5; }
+.form-summary { display: flex; gap: 8px; align-items: flex-start; padding: 10px 14px; margin-bottom: var(--sp-4); border-radius: var(--radius-sm); background: var(--danger-bg); color: var(--danger); font-size: var(--fs-sm); }
+.form-summary a { color: var(--danger); text-underline-offset: 2px; }
+.seg-provider { display: inline-flex; background: var(--panel); border-radius: var(--radius-pill); padding: 2px; gap: 2px; }
+.seg-provider button { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 18px; border: 0; background: transparent; font-size: var(--fs-md); font-weight: 500; cursor: pointer; color: var(--text-2); border-radius: var(--radius-pill); transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease); }
+.seg-provider button[aria-pressed="true"] { background: var(--bg); color: var(--text); font-weight: 600; box-shadow: var(--elev-ring); }
+@media (hover: hover) { .seg-provider button:not([aria-pressed="true"]):hover { color: var(--text); } }
+.seg-provider button:focus-visible { outline: none; box-shadow: var(--focus); }
+/* ---------- Workspace source ---------- */
+.seg-source { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+.source-option {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%;
+  min-height: 68px; padding: 12px 14px; text-align: left; cursor: pointer;
+  background: var(--surface-warm); border: 1px solid var(--border-soft); border-radius: var(--radius-md);
+  transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+.source-option .source-title { display: flex; align-items: center; gap: 6px; font-size: var(--fs-md); font-weight: 600; color: var(--text); line-height: 1.35; }
+.source-option .source-title .od-icon { --od-icon-size: 16px; color: var(--muted); }
+.source-option .source-desc { font-size: var(--fs-xs); color: var(--muted); line-height: 1.4; }
+@media (hover: hover) { .source-option:not([aria-pressed="true"]):hover { border-color: var(--border); background: var(--bg); } }
+.source-option[aria-pressed="true"] { background: var(--bg); border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+.source-option[aria-pressed="true"] .source-title .od-icon { color: var(--primary); }
+.source-option:focus-visible { outline: none; box-shadow: var(--focus); }
+.source-option[aria-pressed="true"]:focus-visible { box-shadow: var(--focus), 0 0 0 1px var(--primary); }
+.source-panel { margin-top: var(--sp-4); }
+.source-panel[hidden] { display: none; }
+.folder-picker {
+  display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+  border: 1px dashed var(--border); border-radius: var(--radius-md); background: var(--surface-warm);
+}
+.folder-picker .folder-picker-icon { width: 36px; height: 36px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border-soft); display: inline-flex; align-items: center; justify-content: center; color: var(--muted); flex: none; }
+.folder-picker .folder-picker-icon .od-icon { --od-icon-size: 18px; }
+.folder-picker.is-picked { border-style: solid; border-color: var(--border-soft); background: var(--bg); }
+.folder-picker.is-picked .folder-picker-icon { color: var(--primary); border-color: var(--primary-soft); background: var(--primary-soft); }
+.folder-picker .folder-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.folder-picker .folder-name { display: block; font-size: var(--fs-md); font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.folder-picker .folder-note { display: block; font-size: var(--fs-xs); color: var(--muted); line-height: 1.45; overflow-wrap: anywhere; }
+.folder-picker .btn { flex: none; }
+.entity-preview { margin-top: var(--sp-4); padding: 12px 14px; border-radius: var(--radius-sm); background: var(--primary-soft); color: var(--text-2); font-size: var(--fs-sm); line-height: 1.5; display: flex; gap: 8px; align-items: flex-start; }
+.entity-preview .od-icon { color: var(--primary); margin-top: 2px; --od-icon-size: 15px; }
+.token-row { display: flex; gap: 8px; align-items: center; }
+.token-row .input { font-family: var(--mono); }
+.note { display: flex; align-items: flex-start; gap: 8px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--surface-warm); border: 1px solid var(--border-soft); color: var(--text-2); font-size: var(--fs-sm); line-height: 1.5; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-top: var(--sp-5); padding-top: var(--sp-4); border-top: 1px solid var(--border-soft); }
+.result { display: flex; align-items: flex-start; gap: 8px; padding: 12px 14px; border-radius: var(--radius-sm); font-size: var(--fs-sm); margin-top: var(--sp-3); line-height: 1.5; }
+.result.ok { background: var(--success-bg); color: var(--success); }
+.result.err { background: var(--danger-bg); color: var(--danger); }
+.result.info { background: var(--primary-soft); color: var(--text-2); }
+.result strong { font-weight: 600; }
+.sync-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); margin-bottom: var(--sp-4); }
+.stat { padding: var(--sp-4); border-radius: var(--radius); background: var(--panel); display: grid; gap: 2px; }
+.stat .label { display: block; font-size: var(--fs-xs); color: var(--muted); }
+.stat .value { display: block; font-size: 17px; font-weight: 600; color: var(--text); line-height: 1.4; letter-spacing: -0.01em; }
+.sync-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.spinner { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; display: inline-block; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.log-list { list-style: none; margin: var(--sp-4) 0 0; padding: 0; display: flex; flex-direction: column; }
+.log-list li { display: flex; gap: var(--sp-3); padding: 10px 0; border-top: 1px solid var(--border-soft); font-size: var(--fs-sm); align-items: flex-start; }
+.log-list .log-time { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.log-list .log-kind { font-weight: 600; white-space: nowrap; }
+.log-list .log-kind.ok { color: var(--success); }
+.log-list .log-kind.err { color: var(--danger); }
+.log-list .log-msg { color: var(--text-2); flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.log-empty { color: var(--muted); font-size: var(--fs-sm); padding: var(--sp-3) 0 0; border-top: 1px solid var(--border-soft); margin-top: var(--sp-4); }
+
+/* ---------- Dialog ---------- */
+dialog.modal {
+  border: 0; padding: 0; border-radius: 18px; width: min(460px, calc(100vw - 32px)); max-height: calc(100dvh - 32px);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.22); color: var(--text); background: var(--bg); overflow: auto;
+}
+dialog.modal::backdrop { background: rgba(0, 0, 0, .32); backdrop-filter: blur(2px); }
+.modal-inner { padding: var(--sp-5); }
+.modal-inner h2 { margin: 0 0 var(--sp-2); font-family: var(--font-display); font-size: 20px; font-weight: 600; line-height: 1.3; letter-spacing: -0.015em; }
+.modal-inner p { margin: 0 0 var(--sp-4); color: var(--text-2); font-size: var(--fs-md); line-height: 1.5; overflow-wrap: anywhere; }
+.modal-actions { display: flex; justify-content: flex-end; gap: var(--sp-2); flex-wrap: wrap; }
+.modal-actions .btn { height: 36px; padding: 0 20px; }
+.modal .field { margin-bottom: var(--sp-4); }
+.conflict-list { margin: 0 0 var(--sp-4); padding-left: 1.2em; color: var(--text-2); font-size: var(--fs-sm); }
+.conflict-list li { margin: 2px 0; }
+
+/* ---------- Status bar ---------- */
+.statusbar {
+  display: flex; align-items: center; gap: var(--sp-4); flex: none;
+  min-height: 32px; padding: 0 var(--sp-5); background: var(--bg);
+  border-top: 1px solid var(--border-soft); font-size: var(--fs-xs);
+  line-height: 1.33; color: var(--muted); white-space: nowrap;
+}
+.statusbar .status-item { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.statusbar .status-icon { --od-icon-size: 14px; color: var(--meta); }
+.statusbar .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); flex: none; }
+.statusbar .status-item[data-state="dirty"] { color: var(--warn); font-weight: 500; }
+.statusbar .status-item[data-state="dirty"] .status-dot { background: var(--warn); }
+.statusbar .status-item[data-state="dirty"] time { color: inherit; }
+.statusbar .status-item[data-state="empty"] .status-icon { color: var(--meta); }
+.statusbar time { font-variant-numeric: tabular-nums; color: var(--muted); }
+.statusbar .status-item[data-state="empty"] time { color: inherit; }
+.statusbar .status-spacer { flex: 1 1 0; }
+.statusbar .status-path { color: var(--muted); }
+.statusbar .status-sync { cursor: pointer; }
+@media (hover: hover) { .statusbar .status-sync:hover { color: var(--text); } }
+.statusbar .status-sync:focus-visible { outline: none; box-shadow: var(--focus); border-radius: var(--radius-sm); }
+
+/* ---------- Toast ---------- */
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: rgba(29, 29, 31, 0.92); color: #fff; padding: 10px 18px; border-radius: var(--radius-pill); font-size: var(--fs-sm); font-weight: 500; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2); z-index: 50; max-width: calc(100vw - 32px); animation: toastIn var(--dur) var(--ease); }
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* ---------- Mobile shell (H5 / native webview) ---------- */
+.mobile-files-btn, .mobile-back-btn, .drawer-close, .mobile-view-toggle { display: none; }
+.app { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+.topbar { padding-top: env(safe-area-inset-top, 0px); }
+.statusbar { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.drawer-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, .32); z-index: 70; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1024px) {
+  .workspace { grid-template-columns: 216px minmax(0, 1fr); }
+  .preview-scroll { padding: var(--sp-4); }
+  .editor { padding: var(--sp-4); }
+  .toast { bottom: 56px; }
+  .statusbar { padding: 0 var(--sp-4); gap: var(--sp-3); }
+  .statusbar .status-path { display: none; }
+  .sync-meta { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .topbar { height: auto; min-height: 48px; padding: 6px 12px; gap: 6px 8px; flex-wrap: nowrap; }
+  .brand { font-size: 15px; gap: 6px; }
+  .brand-mark { width: 26px; height: 26px; font-size: 12px; border-radius: 7px; }
+  .repo-chip { max-width: 100%; flex: 1 1 auto; min-width: 0; height: 30px; gap: 5px; padding: 0 10px 0 8px; font-size: var(--fs-xs); }
+  .repo-chip span:last-child { min-width: 0; }
+  .workspace { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+  .sidebar { border-right: 0; border-bottom: 1px solid var(--border-soft); max-height: 34vh; }
+  .sidebar-head { padding: 8px 16px; flex-direction: row; align-items: center; flex-wrap: wrap; }
+  .sidebar-head .btn { flex: none; }
+  .sidebar-title { display: none; }
+  .file-list { overflow-y: auto; overflow-x: hidden; padding: 8px 12px; }
+  .tree-row { min-height: 44px; }
+  .tree-item { min-height: 44px; }
+  .tree-toggle { width: 44px; height: 44px; }
+  .tree-spacer { width: 44px; }
+  .sidebar-empty { padding: 12px; flex-direction: row; justify-content: center; }
+  .panes { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+  .panes.view-edit, .panes.view-preview { grid-template-rows: minmax(0, 1fr); }
+  .pane-edit { border-right: 0; border-bottom: 1px solid var(--border-soft); }
+  .doc-bar { padding: 8px 12px; }
+  .save-state { order: 5; }
+  .form-grid { grid-template-columns: 1fr; }
+  .card { padding: var(--sp-4); }
+  .btn { min-height: 44px; }
+  .btn-sm { min-height: 38px; }
+  .btn-icon { width: 44px; height: 44px; }
+  .seg-provider button { min-height: 44px; }
+  /* 移动端没有桌面端视图切换；文档栏内的切换按钮单独控制为紧凑尺寸 */
+  .seg:not(.mobile-view-toggle) button { min-height: 44px; width: 44px; }
+  .folder-picker { flex-wrap: wrap; }
+  .folder-picker .btn { width: 100%; }
+  .source-option { min-height: 76px; }
+  .preview { font-size: 16px; }
+  .preview h1 { font-size: 28px; }
+  .preview h2 { font-size: 22px; }
+  .preview h3 { font-size: 18px; }
+  .input, .select { height: 44px; font-size: 16px; }
+  .editor { font-size: 16px; }
+
+  /* Mobile has one edit mode: no split / preview-only layouts, and the
+     desktop view-mode buttons are replaced by a source / rendered switch. */
+  .doc-bar .seg:not(.mobile-view-toggle) { display: none; }
+  .mobile-view-toggle {
+    display: inline-flex; align-items: center; gap: 0; flex: none; margin-left: auto; order: 3;
+    background: transparent; border-radius: var(--radius-pill); padding: 0;
+    position: relative;
+  }
+  .mobile-view-toggle button {
+    flex: none; width: 26px; height: 26px; min-height: 26px; padding: 0; border: 0; border-radius: var(--radius-pill);
+    display: inline-flex; align-items: center; justify-content: center;
+    background: transparent; color: var(--text-2); cursor: pointer;
+    transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+  }
+  .mobile-view-toggle button .od-icon { --od-icon-size: 13px; }
+  .mobile-view-toggle button[aria-pressed="true"] { background: var(--bg); color: var(--text); box-shadow: var(--elev-ring); }
+  @media (hover: hover) { .mobile-view-toggle button:not([aria-pressed="true"]):hover { color: var(--text); background: var(--border-soft); } }
+  .mobile-view-toggle button:focus-visible { outline: none; box-shadow: var(--focus); }
+  .panes.is-mobile { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .panes.is-mobile .pane-preview { display: none; }
+  .panes.is-mobile .pane-edit { display: flex; border-right: 0; border-bottom: 0; }
+  .panes.is-mobile.mobile-rendered .pane-preview { display: flex; }
+  .panes.is-mobile.mobile-rendered .pane-edit { display: none; }
+  .panes.is-mobile.mobile-rendered .pane-preview .pane-head > span:first-child { font-size: 0; }
+  .panes.is-mobile.mobile-rendered .pane-preview .pane-head > span:first-child::after { content: "解析预览"; font-size: 11px; }
+  .panes.is-mobile:not(.mobile-rendered) .pane-edit .pane-head > span:first-child { font-size: 0; }
+  .panes.is-mobile:not(.mobile-rendered) .pane-edit .pane-head > span:first-child::after { content: "MARKDOWN 源码"; font-size: 11px; }
+
+  /* Mobile shell: the document tree becomes an off-canvas drawer.
+     On first open the user sees the file list; picking a document closes
+     the drawer and fills the screen with the editor. */
+  .mobile-files-btn, .mobile-back-btn, .drawer-close { display: inline-flex; }
+  .topbar { padding-top: calc(env(safe-area-inset-top, 0px) + 4px); padding-bottom: 4px; flex-wrap: nowrap; min-height: 40px; gap: 6px; }
+  .mobile-files-btn { flex: none; width: 32px; height: 32px; min-height: 32px; }
+  .brand { flex: 0 1 auto; min-width: 0; white-space: nowrap; font-size: 14px; gap: 5px; }
+  .brand-mark { width: 24px; height: 24px; font-size: 11px; border-radius: 7px; }
+  .repo-chip { order: 5; flex: 1 1 0; max-width: none; min-width: 0; height: 28px; font-size: 12px; gap: 4px; padding: 0 8px; }
+  .repo-dot { width: 6px; height: 6px; }
+  .topbar #navSettings { order: 6; flex: none; width: 32px; height: 32px; min-height: 32px; padding: 0; }
+  .topbar #navSettings span { display: none; }
+  .topbar #navSettings .od-icon { --od-icon-size: 16px; }
+  .topbar-status { display: none; }
+  .topbar .od-fill { display: none; }
+  .workspace { display: block; position: relative; overflow: hidden; }
+  .sidebar {
+    position: fixed; inset: 0 auto 0 0; z-index: 80;
+    width: min(320px, 86vw); max-height: none; height: 100dvh;
+    border-right: 1px solid var(--border-soft); border-bottom: 0;
+    box-shadow: 0 0 32px rgba(0, 0, 0, .14);
+    padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+    transform: translateX(-104%); visibility: hidden;
+    transition: transform var(--dur) var(--ease), visibility var(--dur) var(--ease);
+  }
+  .app.is-drawer-open .sidebar { transform: translateX(0); visibility: visible; }
+  .app.is-drawer-open .drawer-backdrop { display: block; }
+  .drawer-backdrop[hidden] { display: none !important; }
+  .sidebar-head { flex-direction: row; align-items: center; gap: 6px; padding: 10px 10px 6px 14px; }
+  .sidebar-title { display: flex; flex: 1 1 auto; }
+  .sidebar-head .od-row { gap: 4px; flex-wrap: wrap; }
+/* 侧栏只保留新建按钮一行，不再展示「文档 + 数量」标题行 */
+.sidebar-head { flex-direction: row; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); flex-wrap: nowrap; }
+.sidebar-head .od-row { flex: 1 1 auto; justify-content: space-between; min-width: 0; }
+  .drawer-close { order: 3; flex: none; }
+  .file-list { padding: 8px 12px 16px; }
+  .main { height: 100%; }
+  .mobile-back-btn { flex: none; order: 1; width: 28px; height: 28px; min-height: 28px; }
+  .doc-bar { gap: 1px; padding: 2px 6px; min-height: 32px; flex-wrap: nowrap; border-bottom: 1px solid var(--border-soft); }
+  .doc-title-input { flex: 1 1 0; min-width: 0; height: 26px; padding: 0 3px; font-size: 13px; order: 2; }
+  .doc-bar .seg:not(.mobile-view-toggle) { display: none; }
+  .doc-bar .save-state { display: none; }
+  .doc-bar .mobile-view-toggle { order: 3; padding: 1px; gap: 0; background: transparent; }
+  .doc-bar .mobile-view-toggle button { width: 26px; height: 26px; min-height: 26px; }
+  .doc-bar .mobile-view-toggle button .od-icon { --od-icon-size: 13px; }
+  .doc-bar .mobile-view-toggle button[aria-pressed="true"] { box-shadow: none; background: var(--border-soft); }
+  .doc-bar #docSync { flex: none; order: 4; gap: 2px; }
+  .doc-bar #docSync .btn { width: 28px; height: 28px; min-height: 28px; padding: 0; }
+  .doc-bar #docSync .doc-sync-label { display: none; }
+  .doc-bar #docSync .od-icon, .mobile-back-btn .od-icon { --od-icon-size: 14px; }
+  .pane-head { height: 22px; padding: 0 8px; font-size: 9px; letter-spacing: .04em; }
+  .pane-edit .pane-head { display: none; }
+  .panes { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+  .statusbar { min-height: 34px; padding-bottom: env(safe-area-inset-bottom, 0px); gap: 10px; }
+  .statusbar .status-item { font-size: 11px; }
+  .statusbar #stSave { display: none; }
+  .toast { bottom: calc(env(safe-area-inset-bottom, 0px) + 52px); }
+  .context-menu { min-width: 200px; }
+  .context-menu .cm-item { min-height: 44px; }
+  .settings { padding-bottom: env(safe-area-inset-bottom, 0px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app" data-view="editor">
+  <header class="topbar">
+    <button type="button" class="btn btn-icon mobile-files-btn" id="openFilesBtn" aria-label="打开文档列表" aria-controls="filesPanel" aria-expanded="false" title="文档列表">
+      <svg class="od-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <div class="brand"><span class="brand-mark" aria-hidden="true">oT</span><span>oneType</span></div>
+    <button type="button" class="repo-chip" id="repoChip" aria-label="仓库连接状态，点击进入同步设置">
+      <span class="repo-dot" id="repoDot" aria-hidden="true"></span>
+      <span class="od-truncate" id="repoChipText">未选择来源</span>
+    </button>
+    <span class="topbar-status" id="topbarStatus" role="status" aria-live="polite"></span>
+    <span class="od-fill"></span>
+    <button type="button" class="btn" id="navSettings" aria-label="文档来源设置" title="文档来源设置">
+      <svg class="od-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>文档来源</span>
+    </button>
+  </header>
+
+  <div class="workspace">
+    <!-- File panel -->
+    <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+    <aside class="sidebar" id="filesPanel" aria-label="文档列表">
+      <div class="sidebar-head">
+        <button type="button" class="btn btn-icon drawer-close" id="closeFilesBtn" aria-label="关闭文档列表" title="关闭文档列表">
+          <svg class="od-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <div class="od-row">
+          <button type="button" class="btn btn-primary btn-sm" id="newDocBtn">
+            <svg class="od-icon icon-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span>新建文档</span>
+          </button>
+          <button type="button" class="btn btn-sm btn-icon" id="newFolderBtn" aria-label="新建文件夹" title="新建文件夹">
+            <svg class="od-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v6M9 14h6"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="tree-path" id="treePath" aria-label="当前位置"></div>
+      <ul class="file-list" id="fileList" aria-label="文件树"></ul>
+      <div class="sidebar-empty" id="fileEmpty" hidden>
+        <span>还没有文档</span>
+        <span>点击「新建文档」开始写作</span>
+      </div>
+    </aside>
+
+    <!-- Editor view -->
+    <main class="main" id="editorView">
+      <div class="doc-bar">
+        <button type="button" class="btn btn-icon mobile-back-btn" id="backToFilesBtn" aria-label="返回文档列表" title="返回文档列表">
+          <svg class="od-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
+        <label for="docTitle" class="doc-title-label">文档标题</label>
+        <input id="docTitle" class="doc-title-input" type="text" value="" autocomplete="off" spellcheck="false" aria-label="文档标题">
+        <span class="save-state" id="saveState" role="status" aria-live="polite"></span>
+        <div class="seg" role="group" aria-label="视图模式">
+          <button type="button" data-viewmode="split" aria-pressed="true" aria-label="分栏" title="分栏">
+            <svg class="od-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg>
+          </button>
+          <button type="button" data-viewmode="edit" aria-pressed="false" aria-label="仅编辑" title="仅编辑">
+            <svg class="od-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+          </button>
+          <button type="button" data-viewmode="preview" aria-pressed="false" aria-label="仅预览" title="仅预览">
+            <svg class="od-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div class="seg mobile-view-toggle" id="mobileViewToggle" role="group" aria-label="移动端显示方式：在编辑区查看 Markdown 源码或解析后的预览">
+          <button type="button" data-mobileview="source" aria-pressed="true" aria-label="Markdown 源码" title="以 Markdown 源码显示（可编辑）">
+            <svg class="od-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13 6l-2 12"/></svg>
+          </button>
+          <button type="button" data-mobileview="rendered" aria-pressed="false" aria-label="解析后预览" title="以解析后的预览显示">
+            <svg class="od-icon icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></svg>
+          </button>
+        </div>
+        <div class="doc-sync" id="docSync" role="group" aria-label="仓库同步" hidden>
+          <button type="button" class="btn btn-sm" id="docPullBtn" aria-label="拉取远端更新" title="拉取远端最新内容">
+            <svg class="od-icon icon-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+            <span class="doc-sync-label">拉取</span>
+          </button>
+          <button type="button" class="btn btn-sm btn-primary" id="docPushBtn" aria-label="推送更改" title="推送本地未推送的改动到远端">
+            <svg class="od-icon icon-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></svg>
+            <span class="doc-sync-label" id="docPushLabel">推送</span>
+          </button>
+        </div>
+      </div>
+      <div class="panes" id="panes">
+        <section class="pane pane-edit" id="paneEdit" aria-label="Markdown 编辑">
+          <div class="pane-head"><span>MARKDOWN</span><span id="editStats"></span></div>
+          <textarea class="editor" id="editor" spellcheck="false" placeholder="在这里输入 Markdown……" aria-label="Markdown 编辑区"></textarea>
+        </section>
+        <section class="pane pane-preview" id="panePreview" aria-label="实时预览">
+          <div class="pane-head"><span>预览</span><span id="previewStats"></span></div>
+          <div class="preview-scroll" id="previewScroll">
+            <article class="preview" id="preview" aria-live="off"></article>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Settings view -->
+    <main class="settings" id="settingsView" hidden>
+      <div class="settings-shell">
+        <nav class="settings-tabs" role="tablist" aria-label="设置分类">
+          <button type="button" role="tab" class="settings-tab" data-tab="general" id="tab-general" aria-controls="panel-general" aria-selected="true">通用</button>
+          <button type="button" role="tab" class="settings-tab" data-tab="editor" id="tab-editor" aria-controls="panel-editor" aria-selected="false" tabindex="-1">编辑器</button>
+          <button type="button" role="tab" class="settings-tab" data-tab="source" id="tab-source" aria-controls="panel-source" aria-selected="false" tabindex="-1">文档来源</button>
+        </nav>
+
+        <div class="settings-main">
+          <div class="settings-actions">
+            <button type="button" class="settings-back" id="backToEditor">
+              <svg class="od-icon icon-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+              <span>返回编辑</span>
+            </button>
+          </div>
+
+          <!-- 通用：设置项的功能暂未实现，控件保持禁用 -->
+          <section class="settings-panel" role="tabpanel" id="panel-general" aria-labelledby="tab-general" data-tab="general">
+            <header class="panel-head">
+              <h2>通用</h2>
+              <p>应用的外观、语言与全局快捷键。</p>
+            </header>
+
+            <div class="setting-item">
+              <div>
+                <div class="setting-name">外观</div>
+                <div class="setting-desc">应用的明暗主题，默认跟随 macOS 系统设置。</div>
+              </div>
+              <div class="setting-control">
+                <div class="seg seg-text" role="group" aria-label="外观">
+                  <button type="button" aria-pressed="true" disabled>跟随系统</button>
+                  <button type="button" aria-pressed="false" disabled>浅色</button>
+                  <button type="button" aria-pressed="false" disabled>深色</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <div>
+                <div class="setting-name">语言</div>
+                <div class="setting-desc">界面显示语言，切换后立即生效。</div>
+              </div>
+              <div class="setting-control">
+                <select class="select" aria-label="语言" disabled>
+                  <option>简体中文</option>
+                  <option>繁體中文</option>
+                  <option>English</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <div>
+                <div class="setting-name">唤醒快捷键</div>
+                <div class="setting-desc">在任意应用中按下快捷键，快速唤起 oneType 并新建文档。需要授予辅助功能权限。</div>
+              </div>
+              <div class="setting-control">
+                <div class="row">
+                  <span class="kbd">⌥ Space</span>
+                  <button type="button" class="btn btn-sm" disabled>修改</button>
+                  <button type="button" class="toggle" role="switch" aria-checked="true" aria-label="启用唤醒快捷键" disabled></button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 编辑器：设置项的功能暂未实现，控件保持禁用 -->
+          <section class="settings-panel" role="tabpanel" id="panel-editor" aria-labelledby="tab-editor" data-tab="editor" hidden>
+            <header class="panel-head">
+              <h2>编辑器</h2>
+              <p>Markdown 编辑、预览与代码块的显示方式。</p>
+            </header>
+
+            <div class="setting-item">
+              <div>
+                <div class="setting-name">默认模式</div>
+                <div class="setting-desc">打开文档时默认使用的视图模式，编辑时仍可随时切换。</div>
+              </div>
+              <div class="setting-control">
+                <div class="seg seg-text" role="group" aria-label="默认模式">
+                  <button type="button" aria-pressed="true" disabled>分栏</button>
+                  <button type="button" aria-pressed="false" disabled>仅编辑</button>
+                  <button type="button" aria-pressed="false" disabled>仅预览</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <div>
+                <div class="setting-name">编辑字体</div>
+                <div class="setting-desc">Markdown 源码编辑区使用的字体与字号。</div>
+              </div>
+              <div class="setting-control">
+                <div class="row">
+                  <select class="select" aria-label="编辑字体" disabled>
+                    <option>系统等宽 · SF Mono</option>
+                    <option>Menlo</option>
+                    <option>Courier New</option>
+                  </select>
+                  <input class="input size" type="number" min="10" max="28" value="14" aria-label="编辑字号" disabled />
+                  <span class="unit">px</span>
+                </div>
+                <div class="sample mono">
+                  <div class="sample-label">预览</div>
+                  # 欢迎使用 oneType
+                </div>
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <div>
+                <div class="setting-name">预览字体</div>
+                <div class="setting-desc">实时预览中正文所用的字体与字号。</div>
+              </div>
+              <div class="setting-control">
+                <div class="row">
+                  <select class="select" aria-label="预览字体" disabled>
+                    <option>系统默认 · PingFang SC</option>
+                    <option>衬线 · Songti SC</option>
+                    <option>无衬线 · Helvetica Neue</option>
+                  </select>
+                  <input class="input size" type="number" min="12" max="24" value="16" aria-label="预览字号" disabled />
+                  <span class="unit">px</span>
+                </div>
+                <div class="sample reading">
+                  <div class="sample-label">预览</div>
+                  正文预览 Aa 你好 world，这是一段用于查看排版效果的示例文字。
+                </div>
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <div>
+                <div class="setting-name">代码块展示</div>
+                <div class="setting-desc">预览中代码块的高亮主题，以及是否显示行号、自动换行。</div>
+              </div>
+              <div class="setting-control">
+                <div class="row">
+                  <select class="select" aria-label="高亮主题" disabled>
+                    <option>跟随外观</option>
+                    <option>浅色</option>
+                    <option>深色</option>
+                  </select>
+                </div>
+                <div class="row">
+                  <span class="unit">显示行号</span>
+                  <button type="button" class="toggle" role="switch" aria-checked="true" aria-label="显示行号" disabled></button>
+                  <span class="unit" style="margin-left:12px;">自动换行</span>
+                  <button type="button" class="toggle" role="switch" aria-checked="false" aria-label="自动换行" disabled></button>
+                </div>
+                <pre class="code-sample show-lines"><span class="line"><span class="ln">1</span><span class="kw">function</span> <span class="fn">greet</span>(name) {</span><span class="line"><span class="ln">2</span>  <span class="kw">return</span> <span class="str">'你好，' + name + '，这是一行很长很长的示例代码用于演示自动换行的效果'</span>;</span><span class="line"><span class="ln">3</span>}</span><span class="line"><span class="ln">4</span><span class="cmt">// 示例代码块</span></span></pre>
+              </div>
+            </div>
+
+            <div class="setting-item">
+              <div>
+                <div class="setting-name">界面字体</div>
+                <div class="setting-desc">侧边栏、菜单与按钮所用的字体与字号。</div>
+              </div>
+              <div class="setting-control">
+                <div class="row">
+                  <select class="select" aria-label="界面字体" disabled>
+                    <option>系统默认 · PingFang SC</option>
+                    <option>思源黑体 · Noto Sans SC</option>
+                    <option>Helvetica Neue</option>
+                  </select>
+                  <input class="input size" type="number" min="11" max="18" value="13" aria-label="界面字号" disabled />
+                  <span class="unit">px</span>
+                </div>
+                <div class="sample ui">
+                  <div class="sample-label">预览</div>
+                  新建文档 · 文档列表 · 保存
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 文档来源：本地文件夹与 Git 同步 -->
+          <div class="settings-stack" role="tabpanel" id="panel-source" aria-labelledby="tab-source" data-tab="source" hidden>
+            <header class="panel-head">
+              <h2>文档来源 <span class="host-badge" id="hostBadge">浏览器模式</span></h2>
+              <p>选择文档所在的本地文件夹；文件夹是 git 仓库时可以同步。</p>
+            </header>
+
+            <!-- 本地文件夹：所有文档都保存在所选文件夹中 -->
+        <section class="card" aria-labelledby="sourceTitle">
+          <h2 id="sourceTitle">文档文件夹</h2>
+          <p class="card-desc">所有文档都保存在本机的一个文件夹中，应用读写其中的 .md / .markdown 文件。</p>
+          <div class="source-panel" id="localPanel">
+            <div class="folder-picker" id="folderPicker">
+              <span class="folder-picker-icon" aria-hidden="true">
+                <svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              </span>
+              <div class="folder-info">
+                <span class="folder-name" id="localFolderName">尚未选择文件夹</span>
+                <span class="folder-note" id="localFolderNote">点击右侧选择本机文件夹。原型仅记录文件夹名称，不读取或上传文件。</span>
+              </div>
+              <button type="button" class="btn" id="pickFolderBtn">选择文件夹</button>
+              <input type="file" id="folderInput" multiple webkitdirectory directory hidden aria-label="选择本地文件夹">
+            </div>
+            <div class="entity-preview" id="localPreview" hidden></div>
+            <div class="actions">
+              <button type="button" class="btn btn-primary" id="saveLocalBtn">使用该文件夹</button>
+              <span class="od-fill"></span>
+              <button type="button" class="btn btn-danger" id="clearLocalBtn">清除本地目录</button>
+            </div>
+            <div class="result" id="localResult" role="status" aria-live="polite" hidden></div>
+          </div>
+        </section>
+
+        <!-- Git 同步：文件夹是 git 仓库时才可用 -->
+        <section class="card" id="syncCard" aria-labelledby="syncTitle">
+          <h2 id="syncTitle">Git 同步</h2>
+          <p class="card-desc">文件夹是 git 仓库（存在 .git）时，可以手动拉取与推送 Markdown 文档。使用本机 git 的登录信息，应用不保存令牌。</p>
+          <div class="sync-meta">
+            <div class="stat"><span class="label">仓库状态</span><span class="value" id="statConn">未选择文件夹</span></div>
+            <div class="stat"><span class="label">分支</span><span class="value od-nowrap" id="statBranch">—</span></div>
+            <div class="stat"><span class="label">未推送</span><span class="value od-nowrap" id="statPending">0 篇</span></div>
+            <div class="stat"><span class="label">最近同步</span><span class="value od-nowrap" id="statLast">尚未同步</span></div>
+          </div>
+          <p class="card-desc" id="syncHint" hidden>当前文件夹不是 git 仓库（没有 .git）。在终端执行 git init 并添加远端后，即可在此拉取与推送。</p>
+          <div class="sync-actions">
+            <button type="button" class="btn btn-primary" id="pullBtn">
+              <svg class="od-icon icon-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+              <span>拉取更新</span>
+            </button>
+            <button type="button" class="btn" id="pushBtn">
+              <svg class="od-icon icon-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></svg>
+              <span>推送更改</span>
+            </button>
+          </div>
+          <div class="result" id="syncResult" role="status" aria-live="polite" hidden></div>
+          <ul class="log-list" id="logList" aria-label="同步记录" hidden></ul>
+          <p class="log-empty" id="logEmpty">暂无同步记录</p>
+        </section>
+      </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer class="statusbar" id="statusbar" aria-label="文档状态">
+    <span class="status-item" id="stUpdated" data-state="empty">
+      <svg class="od-icon status-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span id="stUpdatedText">未打开文档</span>
+    </span>
+    <span class="status-item" id="stSave" role="status" aria-live="polite">
+      <span class="status-dot" id="stSaveDot" aria-hidden="true"></span>
+      <span id="stSaveText"></span>
+    </span>
+    <span class="status-spacer"></span>
+    <span class="status-item status-path" id="stPath"></span>
+    <button type="button" class="status-item status-sync" id="stSync" aria-label="查看文档来源设置" title="文档来源设置">
+      <span class="status-dot" id="stSyncDot" aria-hidden="true"></span>
+      <span id="stSyncText">未连接仓库</span>
+    </button>
+  </footer>
+</div>
+
+<!-- Confirm dialog -->
+<dialog class="modal" id="confirmDialog" aria-labelledby="confirmTitle">
+  <div class="modal-inner">
+    <h2 id="confirmTitle">确认操作</h2>
+    <p id="confirmText"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="confirmCancel">取消</button>
+      <button type="button" class="btn btn-danger" id="confirmOk">确认</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- New folder dialog -->
+<dialog class="modal" id="folderDialog" aria-labelledby="folderTitle">
+  <div class="modal-inner">
+    <h2 id="folderTitle">新建文件夹</h2>
+    <p id="folderHint"></p>
+    <form id="folderForm" novalidate autocomplete="off">
+      <div class="field">
+        <label for="folderName">文件夹名称<span class="req" aria-hidden="true">*</span></label>
+        <input class="input" id="folderName" type="text" placeholder="例如 指南 / 产品" aria-required="true" aria-describedby="folderNameErr">
+        <span class="field-error" id="folderNameErr" role="alert" hidden></span>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="folderCancel">取消</button>
+        <button type="submit" class="btn btn-primary" id="folderOk">创建文件夹</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<!-- Move dialog -->
+<dialog class="modal" id="moveDialog" aria-labelledby="moveTitle">
+  <div class="modal-inner">
+    <h2 id="moveTitle">移动到</h2>
+    <p id="moveHint"></p>
+    <div class="field">
+      <label for="moveTarget">目标文件夹</label>
+      <select class="select" id="moveTarget"></select>
+      <span class="field-error" id="moveTargetErr" role="alert" hidden></span>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="moveCancel">取消</button>
+      <button type="button" class="btn btn-primary" id="moveOk">移动</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Conflict dialog -->
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ===================== State ===================== */
+  var STORAGE_KEY = 'mozhan-docs-v1';
+  var seedDocs = [
+    {
+      id: 'd-readme',
+      title: 'README.md',
+      content: '# oneType 文档示例\n\n这是一个 **Markdown** 文档工作台的原型。左侧选择文档，中间编辑，右侧实时预览。\n\n## 快速开始\n\n1. 在左侧点击「新建文档」\n2. 输入 *Markdown* 内容\n3. 切换到「仓库同步」连接 GitHub\n\n> 提示：支持 `代码高亮`（等宽字体）与任务清单。\n\n## 支持的元素\n\n- 标题、**粗体**、*斜体*、~~删除线~~、`行内代码`\n- 引用、链接、图片、分割线\n- 代码块、表格、任务清单\n\n### 任务清单\n\n- [x] 搭好编辑与预览\n- [x] 配置仓库连接\n- [ ] 接入真实的同步接口\n\n### 代码块\n\n```js\nfunction greet(name) {\n  return `你好，${name}`;\n}\n```\n\n### 表格\n\n| 功能 | 状态 | 说明 |\n| --- | --- | --- |\n| 实时预览 | 已完成 | 输入即渲染 |\n| 本地保存 | 已完成 | 浏览器本地存储 |\n| 仓库同步 | 模拟 | 不连接真实远端 |\n\n---\n\n[了解 Markdown 语法](https://commonmark.org)\n\n![占位示意](data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'320\' height=\'120\'%3E%3Crect width=\'320\' height=\'120\' fill=\'%23f5f5f7\'/%3E%3Ctext x=\'160\' y=\'66\' font-size=\'16\' fill=\'%236e6e73\' text-anchor=\'middle\' font-family=\'sans-serif\'%3E示例图片 320×120%3C/text%3E%3C/svg%3E)\n'
+    },
+    {
+      id: 'd-api',
+      title: 'API 说明.md',
+      content: '# API 说明\n\n## 获取文档列表\n\n`GET /api/docs`\n\n| 参数 | 类型 | 必填 | 说明 |\n| --- | --- | --- | --- |\n| page | number | 否 | 页码，默认 1 |\n| size | number | 否 | 每页数量，默认 20 |\n\n## 更新文档\n\n`PUT /api/docs/:id`\n\n```json\n{\n  "title": "API 说明",\n  "content": "# 文档内容"\n}\n```\n\n> 以上接口为占位示例，用于演示表格与代码块渲染。\n'
+    }
+  ];
+
+  var state = {
+    docs: [],
+    folders: [],
+    expanded: {},
+    currentId: null,
+    viewMode: 'split',
+    mobileView: 'source',            // 移动端仅编辑模式下的显示方式：'source' Markdown 源码 / 'rendered' 解析后渲染
+    view: 'editor',
+    dirty: false,
+    savedAt: null,
+    connDraft: { provider: 'github', repo: '', branch: 'main', dir: 'docs' },
+    conn: null,          // { provider, repo, branch, dir, tokenMask, connectedAt }
+    token: '',           // 令牌仅在内存中保留，持久化时只存掩码
+    logs: [],
+    lastSync: null,
+    syncing: false,
+    settingsSnapshot: null,
+    drawerOpen: false,              // 移动端：文档树抽屉是否展开（不持久化）
+    source: 'remote',               // 'local' | 'remote'
+    localDir: null,                 // 生效的本地文件夹 { name, path, selectedAt, fileCount }
+    pendingLocal: null              // 刚选中、尚未点击「使用该文件夹」的候选目录
+  };
+  var pendingConfirm = null;
+  var toastTimer = null;
+
+  /* ===================== Helpers ===================== */
+  function $(id) { return document.getElementById(id); }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function uid() { return 'd-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7); }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function fmtTime(ts) {
+    var d = new Date(ts);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function maskToken(t) {
+    if (!t) return '';
+    if (t.length <= 8) return '••••••••';
+    return t.slice(0, 4) + '••••••••' + t.slice(-4);
+  }
+  function nowLabel() { return fmtTime(Date.now()); }
+
+  /* ===================== Storage ===================== */
+  var memoryStore = {};
+  function storageGet(key) {
+    try { var v = window.localStorage.getItem(key); return v === null ? (memoryStore[key] || null) : v; }
+    catch (e) { return memoryStore[key] || null; }
+  }
+  function storageSet(key, val) {
+    memoryStore[key] = val;
+    try { window.localStorage.setItem(key, val); } catch (e) { /* 预览环境可能禁用存储，内存兜底 */ }
+  }
+  function loadState() {
+    var raw = storageGet(STORAGE_KEY);
+    var saved = null;
+    if (raw) { try { saved = JSON.parse(raw); } catch (e) { saved = null; } }
+    if (saved && Array.isArray(saved.docs)) {
+      state.docs = saved.docs.map(function (d) {
+        return { id: d.id || uid(), title: String(d.title || '未命名.md'), content: String(d.content || ''), updatedAt: d.updatedAt || Date.now(), parentId: d.parentId || null };
+      });
+      state.folders = (Array.isArray(saved.folders) ? saved.folders : []).map(function (f) {
+        return { id: f.id, name: String(f.name || '未命名文件夹'), parentId: f.parentId || null };
+      });
+      state.expanded = saved.expanded && typeof saved.expanded === 'object' ? saved.expanded : {};
+      state.currentId = saved.currentId && state.docs.some(function (d) { return d.id === saved.currentId; }) ? saved.currentId : (state.docs.length ? state.docs[0].id : null);
+      state.conn = saved.conn || null;
+      state.logs = Array.isArray(saved.logs) ? saved.logs : [];
+      state.lastSync = saved.lastSync || null;
+      state.localDir = saved.localDir && saved.localDir.name ? { name: String(saved.localDir.name), path: String(saved.localDir.path || ''), selectedAt: saved.localDir.selectedAt || null, fileCount: saved.localDir.fileCount || 0 } : null;
+      state.pendingLocal = null;
+      state.source = saved.source === 'local' ? 'local' : 'remote';
+      if (state.source === 'local' && !state.localDir) state.source = 'remote';
+      if (state.conn) {
+        state.connDraft = { provider: state.conn.provider, repo: state.conn.repo, branch: state.conn.branch, dir: state.conn.dir };
+        state.settingsSnapshot = JSON.stringify(state.connDraft);
+      }
+    } else {
+      state.docs = seedDocs.map(function (d, i) { return { id: d.id, title: d.title, content: d.content, updatedAt: Date.now() - i * 60000, parentId: null }; });
+      state.folders = [];
+      state.expanded = {};
+      state.currentId = state.docs[0].id;
+      persist();
+    }
+  }
+  function persist() {
+    storageSet(STORAGE_KEY, JSON.stringify({
+      docs: state.docs,
+      folders: state.folders,
+      expanded: state.expanded,
+      currentId: state.currentId,
+      conn: state.conn,
+      logs: state.logs.slice(0, 30),
+      lastSync: state.lastSync,
+      source: state.source,
+      localDir: state.localDir
+    }));
+  }
+
+  /* ===================== Markdown parser ===================== */
+  function renderInline(text) {
+    var codes = [];
+    var s = String(text);
+    s = s.replace(/`([^`]+)`/g, function (_, c) { codes.push(c); return '\u0000' + (codes.length - 1) + '\u0000'; });
+    s = escapeHtml(s);
+    s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;([^&]*)&quot;)?\)/g, function (_, alt, src) {
+      if (!/^(https?:|data:image\/|\.{0,2}\/|[a-zA-Z0-9_-]+\.(png|jpe?g|gif|svg|webp))/i.test(src)) return alt;
+      return '<img src="' + src + '" alt="' + alt + '" loading="lazy">';
+    });
+    s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (_, label, href) {
+      if (!/^(https?:|mailto:|#)/i.test(href)) return label;
+      return '<a href="' + href + '" target="_blank" rel="noopener noreferrer">' + label + '</a>';
+    });
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/__([^_]+)__/g, '<strong>$1</strong>');
+    s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+    s = s.replace(/(^|[^_])_([^_\n]+)_/g, '$1<em>$2</em>');
+    s = s.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+    s = s.replace(/==([^=]+)==/g, '<mark>$1</mark>');
+    s = s.replace(/\u0000(\d+)\u0000/g, function (_, i) { return '<code class="inline">' + escapeHtml(codes[+i]) + '</code>'; });
+    return s;
+  }
+  function splitRow(line) {
+    var t = line.trim().replace(/^\|/, '').replace(/\|$/, '');
+    return t.split('|').map(function (c) { return c.trim(); });
+  }
+  function renderMarkdown(src) {
+    var lines = String(src || '').replace(/\r\n?/g, '\n').split('\n');
+    var out = [];
+    var i = 0;
+    var para = [];
+    function flushPara() {
+      if (para.length) { out.push('<p>' + para.map(renderInline).join('<br>') + '</p>'); para = []; }
+    }
+    while (i < lines.length) {
+      var line = lines[i];
+      var fence = line.match(/^\s*```\s*([\w+-]*)\s*$/);
+      if (fence) {
+        flushPara();
+        var buf = [];
+        i++;
+        while (i < lines.length && !/^\s*```\s*$/.test(lines[i])) { buf.push(lines[i]); i++; }
+        i++;
+        out.push('<pre><code>' + escapeHtml(buf.join('\n')) + '</code></pre>');
+        continue;
+      }
+      var h = line.match(/^(#{1,6})\s+(.*)$/);
+      if (h) {
+        flushPara();
+        var lvl = h[1].length;
+        out.push('<h' + lvl + '>' + renderInline(h[2].replace(/\s+#+\s*$/, '')) + '</h' + lvl + '>');
+        i++; continue;
+      }
+      if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) {
+        flushPara(); out.push('<hr>'); i++; continue;
+      }
+      if (/^\s*>/.test(line)) {
+        flushPara();
+        var q = [];
+        while (i < lines.length && /^\s*>/.test(lines[i])) { q.push(lines[i].replace(/^\s*>\s?/, '')); i++; }
+        out.push('<blockquote><p>' + q.map(renderInline).join('<br>') + '</p></blockquote>');
+        continue;
+      }
+      if (line.indexOf('|') !== -1 && i + 1 < lines.length && /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/.test(lines[i + 1])) {
+        flushPara();
+        var head = splitRow(line);
+        i += 2;
+        var rows = [];
+        while (i < lines.length && lines[i].indexOf('|') !== -1 && lines[i].trim()) { rows.push(splitRow(lines[i])); i++; }
+        var html = '<table><thead><tr>' + head.map(function (c) { return '<th>' + renderInline(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
+        rows.forEach(function (r) {
+          html += '<tr>' + head.map(function (_, ci) { return '<td>' + renderInline(r[ci] || '') + '</td>'; }).join('') + '</tr>';
+        });
+        html += '</tbody></table>';
+        out.push(html);
+        continue;
+      }
+      var listMatch = line.match(/^\s*(?:([-*+])|(\d+)[.)])\s+/);
+      if (listMatch) {
+        flushPara();
+        var ordered = !!listMatch[2];
+        var items = [];
+        while (i < lines.length) {
+          var m = lines[i].match(/^\s*(?:([-*+])|(\d+)[.)])\s+(.*)$/);
+          if (!m) break;
+          if (!!m[2] !== ordered) break;
+          if (!ordered) {
+            var task = m[3].match(/^\[([ xX])\]\s+(.*)$/);
+            if (task) {
+              var checked = task[1].toLowerCase() === 'x';
+              items.push('<li class="task"><input type="checkbox" disabled' + (checked ? ' checked' : '') + ' aria-label="' + (checked ? '已完成' : '未完成') + '"><span>' + renderInline(task[2]) + '</span></li>');
+            } else {
+              items.push('<li>' + renderInline(m[3]) + '</li>');
+            }
+          } else {
+            items.push('<li>' + renderInline(m[3]) + '</li>');
+          }
+          i++;
+        }
+        out.push('<' + (ordered ? 'ol' : 'ul') + '>' + items.join('') + '</' + (ordered ? 'ol' : 'ul') + '>');
+        continue;
+      }
+      if (!line.trim()) { flushPara(); i++; continue; }
+      para.push(line);
+      i++;
+    }
+    flushPara();
+    var html = out.join('\n');
+    return html || '<p class="md-empty">开始输入后这里会实时显示预览。</p>';
+  }
+
+  /* ===================== Rendering ===================== */
+  function currentDoc() {
+    for (var k = 0; k < state.docs.length; k++) if (state.docs[k].id === state.currentId) return state.docs[k];
+    return null;
+  }
+  /* ===================== Folder tree ===================== */
+  function folderById(id) {
+    for (var k = 0; k < state.folders.length; k++) if (state.folders[k].id === id) return state.folders[k];
+    return null;
+  }
+  function docById(id) {
+    for (var k = 0; k < state.docs.length; k++) if (state.docs[k].id === id) return state.docs[k];
+    return null;
+  }
+  function childFolders(parentId) {
+    return state.folders.filter(function (f) { return (f.parentId || null) === (parentId || null); });
+  }
+  function childDocs(parentId) {
+    return state.docs.filter(function (d) { return (d.parentId || null) === (parentId || null); });
+  }
+  /* 文件夹路径：根节点优先，兼容旧数据里 parentId 指向不存在的文件夹 */
+  function normalizeParent(value) {
+    if (!value || value === 'root') return null;
+    return folderById(value) ? value : null;
+  }
+  function isDescendantFolder(candidateId, ancestorId) {
+    var cur = folderById(candidateId);
+    var guard = 0;
+    while (cur && guard++ < 100) {
+      if (cur.parentId === ancestorId) return true;
+      cur = cur.parentId ? folderById(cur.parentId) : null;
+    }
+    return false;
+  }
+  function folderDocCount(folderId) {
+    var n = 0;
+    state.docs.forEach(function (d) { if ((d.parentId || null) === folderId) n++; });
+    return n;
+  }
+  function folderTotalCount(folderId) {
+    var total = folderDocCount(folderId);
+    state.folders.forEach(function (f) { if (f.parentId === folderId) total += folderTotalCount(f.id); });
+    return total;
+  }
+  function docPath(doc) {
+    var parts = [];
+    var cur = doc && doc.parentId ? folderById(doc.parentId) : null;
+    var guard = 0;
+    while (cur && guard++ < 100) {
+      parts.unshift(cur.name);
+      cur = cur.parentId ? folderById(cur.parentId) : null;
+    }
+    return parts;
+  }
+  function ensureRevealed(doc) {
+    var cur = doc && doc.parentId ? folderById(doc.parentId) : null;
+    var guard = 0;
+    while (cur && guard++ < 100) {
+      state.expanded[cur.id] = true;
+      cur = cur.parentId ? folderById(cur.parentId) : null;
+    }
+  }
+
+  function iconSvg(paths) {
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'od-icon icon');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.8');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    paths.forEach(function (d) {
+      var p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('d', d);
+      svg.appendChild(p);
+    });
+    return svg;
+  }
+  var ICON_CHEVRON = ['M6 9l6 6 6-6'];
+  var ICON_FOLDER = ['M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'];
+  var ICON_DOC = ['M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z', 'M14 3v5h5', 'M9 13h6M9 17h4'];
+  var ICON_PLUS = ['M12 5v14M5 12h14'];
+  var ICON_PENCIL = ['M12 20h9', 'M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z'];
+  var ICON_MOVE = ['M12 3v12', 'M7 10l5 5 5-5', 'M5 21h14'];
+  var ICON_MORE = ['M5 12h.01', 'M12 12h.01', 'M19 12h.01'];
+
+  function renderTreeItems(parentId, container) {
+    childFolders(parentId).forEach(function (f) {
+      var li = document.createElement('li');
+      var row = document.createElement('div');
+      row.className = 'tree-row';
+      var open = state.expanded[f.id] !== false;
+      var toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'tree-toggle';
+      toggle.setAttribute('data-action', 'toggle');
+      toggle.setAttribute('data-folder', f.id);
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.setAttribute('aria-label', (open ? '收起' : '展开') + '文件夹「' + f.name + '」');
+      toggle.disabled = !(childFolders(f.id).length + childDocs(f.id).length > 0);
+      toggle.appendChild(iconSvg(ICON_CHEVRON));
+      row.appendChild(toggle);
+
+      var item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'tree-item is-folder';
+      item.setAttribute('data-action', 'toggle');
+      item.setAttribute('data-folder', f.id);
+      item.setAttribute('aria-expanded', open ? 'true' : 'false');
+      item.setAttribute('aria-label', f.name + '，' + folderTotalCount(f.id) + ' 篇文档');
+      var fi = iconSvg(ICON_FOLDER);
+      fi.setAttribute('class', 'od-icon icon tree-icon');
+      fi.setAttribute('aria-hidden', 'true');
+      item.appendChild(fi);
+      var name = document.createElement('span');
+      name.className = 'tree-name od-truncate';
+      name.textContent = f.name;
+      item.appendChild(name);
+      row.appendChild(item);
+
+      var more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'tree-more';
+      more.setAttribute('data-action', 'folder');
+      more.setAttribute('data-folder', f.id);
+      more.setAttribute('aria-haspopup', 'menu');
+      more.setAttribute('aria-expanded', 'false');
+      more.setAttribute('aria-label', '更多操作：' + f.name);
+      more.appendChild(iconSvg(ICON_MORE));
+      row.appendChild(more);
+      li.appendChild(row);
+
+      if (open) {
+        var sub = document.createElement('ul');
+        sub.className = 'tree';
+        renderTreeItems(f.id, sub);
+        li.appendChild(sub);
+      }
+      container.appendChild(li);
+    });
+
+    childDocs(parentId).forEach(function (d) {
+      var li = document.createElement('li');
+      var row = document.createElement('div');
+      row.className = 'tree-row';
+      var spacer = document.createElement('span');
+      spacer.className = 'tree-spacer';
+      spacer.setAttribute('aria-hidden', 'true');
+      row.appendChild(spacer);
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tree-item is-doc';
+      btn.setAttribute('data-action', 'open');
+      btn.setAttribute('data-id', d.id);
+      if (d.id === state.currentId) btn.setAttribute('aria-current', 'true');
+      btn.setAttribute('aria-label', d.title + (d.id === state.currentId && state.dirty ? '，未保存' : ''));
+      var di = iconSvg(ICON_DOC);
+      di.setAttribute('class', 'od-icon icon tree-icon');
+      di.setAttribute('aria-hidden', 'true');
+      btn.appendChild(di);
+      var name = document.createElement('span');
+      name.className = 'tree-name od-truncate';
+      name.textContent = d.title;
+      btn.appendChild(name);
+      if (d.id === state.currentId && state.dirty) {
+        var dot = document.createElement('span');
+        dot.className = 'tree-dirty';
+        dot.setAttribute('aria-hidden', 'true');
+        btn.appendChild(dot);
+      }
+      row.appendChild(btn);
+
+      var more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'tree-more';
+      more.setAttribute('data-action', 'doc');
+      more.setAttribute('data-id', d.id);
+      more.setAttribute('aria-haspopup', 'menu');
+      more.setAttribute('aria-expanded', 'false');
+      more.setAttribute('aria-label', '更多操作：' + d.title);
+      more.appendChild(iconSvg(ICON_MORE));
+      row.appendChild(more);
+      li.appendChild(row);
+      container.appendChild(li);
+    });
+  }
+  function renderPathTrail() {
+    var el = $('treePath');
+    el.textContent = '';
+    var doc = currentDoc();
+    var names = doc ? docPath(doc) : [];
+    var root = document.createElement('span');
+    root.className = 'crumb' + (names.length ? '' : ' current');
+    root.textContent = '全部文档';
+    el.appendChild(root);
+    names.forEach(function (n) {
+      var sep = document.createElement('span');
+      sep.className = 'crumb';
+      sep.setAttribute('aria-hidden', 'true');
+      sep.textContent = '/';
+      el.appendChild(sep);
+      var c = document.createElement('span');
+      c.className = 'crumb';
+      c.textContent = n;
+      el.appendChild(c);
+    });
+    if (doc) {
+      var sep2 = document.createElement('span');
+      sep2.className = 'crumb';
+      sep2.setAttribute('aria-hidden', 'true');
+      sep2.textContent = '/';
+      el.appendChild(sep2);
+      var cur = document.createElement('span');
+      cur.className = 'crumb current';
+      cur.textContent = doc.title;
+      el.appendChild(cur);
+    }
+    el.hidden = false;
+  }
+  function renderFileList() {
+    var list = $('fileList');
+    list.textContent = '';
+    var hasAnything = state.docs.length + state.folders.length > 0;
+    if (hasAnything) {
+      var tree = document.createElement('ul');
+      tree.className = 'tree';
+      renderTreeItems(null, tree);
+      list.appendChild(tree);
+    }
+    $('fileEmpty').hidden = hasAnything;
+    renderPathTrail();
+  }
+  function renderEditor() {
+    if ($('panes').classList.contains('is-mobile')) applyPanesView();
+    var doc = currentDoc();
+    var empty = !doc;
+    $('docTitle').disabled = empty;
+    $('editor').disabled = empty;
+    if (empty) {
+      $('docTitle').value = '';
+      $('editor').value = '';
+      $('preview').innerHTML = '<p class="md-empty">没有打开的文档，点击左侧「新建文档」。</p>';
+      $('editStats').textContent = '';
+      $('previewStats').textContent = '';
+      renderSaveState();
+      return;
+    }
+    if ($('docTitle').value !== doc.title) $('docTitle').value = doc.title;
+    if ($('editor').value !== doc.content) $('editor').value = doc.content;
+    renderPreview();
+    renderSaveState();
+  }
+  function wordCount(text) {
+    var cjk = (text.match(/[\u4e00-\u9fff]/g) || []).length;
+    var words = (text.replace(/[\u4e00-\u9fff]/g, ' ').match(/[A-Za-z0-9_'-]+/g) || []).length;
+    return cjk + words;
+  }
+  function renderPreview() {
+    var doc = currentDoc();
+    var text = doc ? doc.content : '';
+    $('preview').innerHTML = renderMarkdown(text);
+    $('editStats').textContent = text.length ? '约 ' + wordCount(text) + ' 字 · ' + text.split('\n').length + ' 行' : '';
+    $('previewStats').textContent = text.length ? '实时渲染' : '';
+  }
+  function renderSaveState() {
+    var el = $('saveState');
+    if (!currentDoc()) { el.textContent = ''; el.classList.remove('dirty'); }
+    else if (state.dirty) { el.textContent = '有未保存的更改'; el.classList.add('dirty'); }
+    else if (state.savedAt) { el.textContent = '已保存 · ' + fmtTime(state.savedAt).slice(11); el.classList.remove('dirty'); }
+    else { el.textContent = '已保存'; el.classList.remove('dirty'); }
+    renderStatusBar();
+  }
+  function fmtStoredTime(ts) {
+    var d = new Date(ts), diff = Date.now() - ts;
+    if (diff >= 0 && diff < 60000) return '刚刚';
+    if (diff >= 0 && diff < 3600000) return Math.floor(diff / 60000) + ' 分钟前';
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function renderStatusBar() {
+    var doc = currentDoc();
+    var upd = $('stUpdated'), save = $('stSave'), sync = $('stSync');
+    if (doc) {
+      upd.setAttribute('data-state', 'ok');
+      upd.title = '最近更新：' + fmtTime(doc.updatedAt);
+      $('stUpdatedText').innerHTML = '最近更新 <time datetime="' + new Date(doc.updatedAt).toISOString() + '">' + escapeHtml(fmtStoredTime(doc.updatedAt)) + '</time>';
+      save.setAttribute('data-state', state.dirty ? 'dirty' : 'clean');
+      $('stSaveText').textContent = state.dirty ? '有未保存的更改' : (state.savedAt ? '已保存 · ' + fmtTime(state.savedAt).slice(11) : '没有未保存的更改');
+    } else {
+      upd.setAttribute('data-state', 'empty');
+      upd.title = '';
+      $('stUpdatedText').textContent = '未打开文档';
+      save.setAttribute('data-state', 'empty');
+      $('stSaveText').textContent = '';
+    }
+    $('stPath').textContent = doc ? ['全部文档'].concat(docPath(doc)).join(' / ') : '';
+    $('stPath').hidden = !doc;
+    if (state.source === 'local') {
+      $('stSyncText').textContent = state.localDir ? '本地 · ' + state.localDir.name : '本地文件夹 · 未选择目录';
+      $('stSyncDot').style.background = state.localDir ? 'var(--primary)' : 'var(--meta)';
+      sync.title = (state.localDir ? '本地文件夹：' + state.localDir.name + ' · ' : '') + '打开文档来源设置';
+      return;
+    }
+    var c = state.conn;
+    var connected = !!(c && c.connectedAt);
+    if (!connected) {
+      $('stSyncText').textContent = '未连接仓库';
+      $('stSyncDot').style.background = 'var(--meta)';
+      sync.title = '未连接仓库 · 打开仓库同步设置';
+    } else if (state.syncing) {
+      $('stSyncText').textContent = '同步中…';
+      $('stSyncDot').style.background = 'var(--meta)';
+      sync.title = '正在同步';
+    } else if (state.lastSync) {
+      $('stSyncText').textContent = '上次同步 ' + fmtStoredTime(state.lastSync);
+      $('stSyncDot').style.background = 'var(--success)';
+      sync.title = '上次同步：' + fmtTime(state.lastSync) + ' · 打开仓库同步设置';
+    } else {
+      $('stSyncText').textContent = 'GitHub 已连接 · 尚未同步';
+      $('stSyncDot').style.background = 'var(--success)';
+      sync.title = '已连接仓库，尚未同步 · 打开仓库同步设置';
+    }
+  }
+  function renderTopbar() {
+    var c = state.conn;
+    var dot = $('repoDot');
+    var txt = $('repoChipText');
+    if (state.source === 'local') {
+      dot.classList.remove('on');
+      dot.classList.add('local');
+      txt.textContent = state.localDir ? '本地文件夹 · ' + state.localDir.name : '本地文件夹 · 未选择目录';
+      $('topbarStatus').textContent = '';
+      renderStatusBar();
+      return;
+    }
+    dot.classList.remove('local');
+    if (c && c.connectedAt) {
+      dot.classList.add('on');
+      txt.textContent = 'GitHub · ' + c.repo + ' @ ' + c.branch;
+    } else {
+      dot.classList.remove('on');
+      txt.textContent = '未连接仓库';
+    }
+    $('topbarStatus').textContent = state.syncing ? '同步中…' : (state.lastSync ? '上次同步 ' + fmtTime(state.lastSync).slice(5) : '');
+    renderStatusBar();
+  }
+  function renderView() {
+    var settings = state.view === 'settings';
+    $('app').setAttribute('data-view', settings ? 'settings' : 'editor');
+    $('settingsView').hidden = !settings;
+    $('editorView').hidden = settings;
+    $('navSettings').setAttribute('aria-pressed', settings ? 'true' : 'false');
+    $('navSettings').classList.toggle('btn-primary', false);
+    if (settings) renderSettings();
+    if (state.view === 'settings' && state.drawerOpen) closeFileDrawer(false);
+    renderTopbar();
+  }
+  function renderSettings() {
+    renderSourcePanels();
+    if (state.source !== 'local') { var lr = $('localResult'); if (lr) lr.hidden = true; }
+    var host = $('hostBadge'); if (host) { host.textContent = isNativeHost() ? '原生容器模式 · 系统文件选择器' : '浏览器模式'; }
+    var form = $('connForm');
+    var d = state.connDraft;
+    $('fRepo').value = d.repo;
+    $('fBranch').value = d.branch;
+    $('fPath').value = d.dir;
+    $('fToken').value = '';
+    $('fToken').type = 'password';
+    $('toggleToken').setAttribute('aria-pressed', 'false');
+    $('toggleToken').setAttribute('aria-label', '显示令牌');
+    document.querySelectorAll('.seg-provider button').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-provider') === d.provider ? 'true' : 'false');
+    });
+    refreshTokenRequired();
+    // 清除旧错误，保持未校验状态干净
+    ['fRepoErr', 'fBranchErr', 'fPathErr', 'fTokenErr'].forEach(function (id) { $(id).hidden = true; $(id).textContent = ''; });
+    ['fRepo', 'fBranch', 'fPath', 'fToken'].forEach(function (id) { $(id).setAttribute('aria-invalid', 'false'); });
+    $('formSummary').hidden = true;
+    $('connResult').hidden = true;
+    $('syncResult').hidden = true;
+    var c = state.conn;
+    $('statConn').textContent = c ? 'GitHub · 已连接' : '未连接';
+    $('statDocs').textContent = state.docs.length + ' 篇';
+    $('statLast').textContent = state.lastSync ? fmtTime(state.lastSync) : '尚未同步';
+    $('pullBtn').disabled = !c || state.syncing;
+    $('pushBtn').disabled = !c || state.syncing;
+    $('docSync').hidden = !c;
+    $('docPullBtn').disabled = !c || state.syncing;
+    $('docPushBtn').disabled = !c || state.syncing;
+    $('clearConnBtn').disabled = !c;
+    $('backToEditor').setAttribute('aria-label', '返回编辑');
+    if (state.view === 'settings') { var sv = $('settingsView'); if (sv) sv.scrollTop = 0; }
+    renderLogs();
+  }
+  /* ===================== Mobile shell & native bridge ===================== */
+  // 原生 APP 通过注入 window.oneTypeNative 提供系统文件选择器与返回键。
+  // 接口约定（均为可选、异步）：
+  //   pickFolder(): Promise<{ name, path?, fileCount? } | null>
+  //   onBack? 由原生侧调用 window.oneTypeHost.backRequest() 触发统一返回处理
+  function isNativeHost() { return !!(window.oneTypeNative && typeof window.oneTypeNative === 'object'); }
+  function isMobileViewport() { return !!(window.matchMedia && window.matchMedia('(max-width: 768px)').matches); }
+  function openFileDrawer(focusClose) {
+    if (state.drawerOpen) return;
+    state.drawerOpen = true;
+    $('app').classList.add('is-drawer-open');
+    var back = $('drawerBackdrop'); if (back) back.hidden = false;
+    var btn = $('openFilesBtn'); if (btn) btn.setAttribute('aria-expanded', 'true');
+    if (focusClose) { var c = $('closeFilesBtn'); if (c) c.focus(); }
+  }
+  function closeFileDrawer(restoreFocus) {
+    if (!state.drawerOpen) return;
+    state.drawerOpen = false;
+    $('app').classList.remove('is-drawer-open');
+    var back = $('drawerBackdrop'); if (back) back.hidden = true;
+    var btn = $('openFilesBtn'); if (btn) btn.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) { var b = $('openFilesBtn'); if (b) b.focus(); }
+  }
+  function pickFolderViaHost() {
+    if (!isNativeHost() || typeof window.oneTypeNative.pickFolder !== 'function') return false;
+    Promise.resolve(window.oneTypeNative.pickFolder()).then(function (res) {
+      if (!res || !res.name) { return; }
+      var name = String(res.name);
+      var path = String(res.path || name);
+      state.pendingLocal = { name: name, path: path, selectedAt: Date.now(), fileCount: res.fileCount || 0, native: true };
+      renderSourcePanels();
+      showResult('localResult', 'ok', '已通过系统文件选择器选择「' + name + '」' + (res.fileCount ? '（共 ' + res.fileCount + ' 个文件）' : '') + '。点击「使用该文件夹」使其生效。');
+    }).catch(function () {
+      showResult('localResult', 'err', '无法打开系统文件选择器，请重试。');
+    });
+    return true;
+  }
+
+  /* ===================== Workspace source ===================== */
+  function renderSourcePanels() {
+    var local = state.source === 'local';
+    var srcLocal = $('srcLocal'), srcRemote = $('srcRemote');
+    if (srcLocal) srcLocal.setAttribute('aria-pressed', local ? 'true' : 'false');
+    if (srcRemote) srcRemote.setAttribute('aria-pressed', local ? 'false' : 'true');
+    var lp = $('localPanel'), rp = $('remotePanel'), connCard = $('connCard'), syncCard = $('syncCard');
+    if (lp) lp.hidden = !local;
+    if (rp) rp.hidden = local;
+    if (connCard) connCard.hidden = local;
+    if (syncCard) syncCard.hidden = local;
+    var active = state.localDir, cand = state.pendingLocal, show = cand || active;
+    var nameEl = $('localFolderName'), noteEl = $('localFolderNote'), picker = $('folderPicker');
+    if (nameEl) nameEl.textContent = show ? show.name : '尚未选择文件夹';
+    if (noteEl) noteEl.textContent = show ? show.name + ' · 仅记录文件夹名称与文件数，不读取或上传文件。' : '点击「选择文件夹」从本机选择一个目录。原型仅记录文件夹名称，不读取或上传文件。';
+    if (picker) picker.classList.toggle('is-picked', !!show);
+    var preview = $('localPreview');
+    if (preview) {
+      if (local) {
+        preview.hidden = false;
+        preview.innerHTML = '<svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6L20 12l-5.4 3.4L12 21l-2.6-5.6L4 12l5.4-3.4z"/></svg><span>' +
+          (cand ? '已选文件夹：<strong>' + escapeHtml(cand.name) + '</strong>（' + ((cand.fileCount || 0)) + ' 个文件' + (cand.native ? '，来自系统文件选择器' : '') + '）。点击「使用该文件夹」使其生效为本地来源。'
+               : active ? '当前生效的本地文件夹：<strong>' + escapeHtml(active.name) + '</strong>。如需更换，点击「选择文件夹」。'
+               : isNativeHost() ? '点击「选择文件夹」将通过系统文件选择器选择，应用仅记录文件夹名称与文件数。'
+               : '从本机选择一个文件夹后，点击「使用该文件夹」将其设为文档来源。') + '</span>';
+      } else preview.hidden = true;
+    }
+    var saveBtn = $('saveLocalBtn');
+    if (saveBtn) saveBtn.disabled = false;
+    var clearBtn = $('clearLocalBtn');
+    if (clearBtn) clearBtn.disabled = !show;
+  }
+  function setWorkspaceSource(source) {
+    if (source !== 'local' && source !== 'remote') return;
+    if (source === 'remote') {
+      state.source = 'remote';
+      persist();
+      renderTopbar(); renderSettings();
+      return;
+    }
+    // 切到本地面板即可查看/选择文件夹；真正生效需点击「使用该文件夹」
+    state.source = 'local';
+    persist();
+    renderTopbar(); renderSettings();
+    if (!state.localDir) {
+      showResult('localResult', 'info', state.pendingLocal ? '已选择的文件夹尚未应用，点击「使用该文件夹」使其生效。' : '尚未选择文件夹。点击「选择文件夹」，从本机选一个目录后再点击「使用该文件夹」。');
+      var pick = $('pickFolderBtn'); if (pick) pick.focus();
+    } else {
+      showResult('localResult', 'ok', '当前使用本地文件夹「' + state.localDir.name + '」。如需更换，点击「选择文件夹」。');
+    }
+  }
+  function chooseLocalFolder() {
+    if (pickFolderViaHost()) return;
+    var input = $('folderInput');
+    if (!input) return;
+    input.value = '';
+    input.click();
+  }
+  function handleFolderInput() {
+    var input = $('folderInput');
+    var files = input && input.files ? Array.prototype.slice.call(input.files) : [];
+    if (!files.length) return;
+    var first = files[0];
+    var rel = first.webkitRelativePath || first.name;
+    var parts = rel.split('/').filter(Boolean);
+    var rootName = parts.length > 1 ? parts[0] : (first.name || '已选文件夹');
+    state.pendingLocal = { name: rootName, path: rel, selectedAt: Date.now(), fileCount: files.length };
+    renderSourcePanels();
+    showResult('localResult', 'ok', '已选择「' + rootName + '」（共 ' + files.length + ' 个文件，浏览器仅提供相对路径）。点击「使用该文件夹」使其生效。');
+  }
+  function useLocalFolder() {
+    var dir = state.pendingLocal || state.localDir;
+    if (!dir) {
+      showResult('localResult', 'info', '请先点击「选择文件夹」，从本机选择一个文件夹。');
+      var pick = $('pickFolderBtn'); if (pick) pick.focus();
+      return;
+    }
+    state.localDir = dir;
+    state.pendingLocal = null;
+    state.source = 'local';
+    persist();
+    renderTopbar(); renderSettings();
+    showResult('localResult', 'ok', '已使用本地文件夹「' + dir.name + '」。文档列表仍保存在此浏览器中；需要远端同步时可再切回远程仓库。');
+    showToast('已使用本地文件夹「' + dir.name + '」');
+  }
+  function clearLocalFolder() {
+    if (!state.localDir && !state.pendingLocal) { showToast('当前没有本地文件夹'); return; }
+    openConfirm({
+      title: '清除本地目录',
+      text: '将清除已记录的本地文件夹信息，文档本身不受影响。',
+      okText: '确认清除',
+      danger: true,
+      onOk: function () {
+        var wasLocal = state.source === 'local';
+        state.localDir = null; state.pendingLocal = null;
+        if (wasLocal) state.source = 'remote';
+        persist();
+        renderTopbar(); renderSettings();
+        showResult('localResult', 'info', wasLocal ? '已清除本地目录并回到远程仓库模式。可重新选择本地文件夹。' : '已清除本地目录。');
+        setTimeout(restoreFocusAfterDialog, 0);
+      },
+      onCancel: function () { setTimeout(restoreFocusAfterDialog, 0); }
+    });
+  }
+  function renderLogs() {
+    var list = $('logList');
+    list.textContent = '';
+    $('logEmpty').hidden = state.logs.length > 0;
+    list.hidden = state.logs.length === 0;
+    state.logs.forEach(function (log) {
+      var li = document.createElement('li');
+      var t = document.createElement('span'); t.className = 'log-time'; t.textContent = fmtTime(log.at).slice(5);
+      var k = document.createElement('span'); k.className = 'log-kind ' + (log.ok ? 'ok' : 'err'); k.textContent = (log.ok ? '成功' : '失败') + ' · ' + log.title;
+      var m = document.createElement('span'); m.className = 'log-msg'; m.textContent = log.msg;
+      li.appendChild(t); li.appendChild(k); li.appendChild(m);
+      list.appendChild(li);
+    });
+  }
+  function showToast(msg) {
+    var t = $('toast');
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 2400);
+  }
+  function setResult(id, kind, html) {
+    var el = $(id);
+    el.className = 'result ' + kind;
+    el.innerHTML = html;
+    el.hidden = false;
+  }
+  function showResult(id, kind, message) {
+    var el = $(id);
+    el.className = 'result ' + kind;
+    el.textContent = '';
+    var icon = document.createElement('span'); icon.setAttribute('aria-hidden', 'true'); icon.textContent = kind === 'ok' ? '✓' : (kind === 'err' ? '✕' : 'ℹ');
+    var span = document.createElement('span'); span.textContent = message;
+    el.appendChild(icon); el.appendChild(span);
+    el.hidden = false;
+  }
+
+  /* ===================== Editor actions ===================== */
+  function markDirty() {
+    if (!state.dirty) { state.dirty = true; renderSaveState(); renderFileList(); }
+  }
+  function saveDoc(silent) {
+    var doc = currentDoc();
+    if (!doc) return;
+    doc.title = ($('docTitle').value || '').trim() || '未命名.md';
+    doc.content = $('editor').value;
+    doc.updatedAt = Date.now();
+    state.dirty = false;
+    state.savedAt = Date.now();
+    persist();
+    renderEditor();
+    renderFileList();
+    if (!silent) showToast('已保存 ' + doc.title);
+  }
+  function switchDoc(id, skipGuard) {
+    if (id === state.currentId) return;
+    if (!skipGuard && state.dirty) {
+      openConfirm({
+        title: '有未保存的更改',
+        text: '当前文档「' + (currentDoc() ? currentDoc().title : '') + '」尚未保存，切换后将丢失这些修改。',
+        okText: '放弃更改并切换',
+        danger: true,
+        onOk: function () {
+          state.dirty = false;
+          state.currentId = id;
+          ensureRevealed(docById(id));
+          persist();
+          closeFileDrawer(false);
+          renderFileList(); renderEditor();
+          setTimeout(restoreFocusAfterDialog, 0);
+          var nxt = document.querySelector('.tree-item[data-id="' + id + '"]');
+          if (nxt) nxt.focus();
+        },
+        onCancel: function () {
+          var cur = currentDoc();
+          var target = cur ? document.querySelector('.tree-item[data-id="' + cur.id + '"]') : null;
+          if (target) target.focus(); else $('newDocBtn').focus();
+          setTimeout(restoreFocusAfterDialog, 0);
+        }
+      });
+      return;
+    }
+    state.currentId = id;
+    ensureRevealed(docById(id));
+    persist();
+    closeFileDrawer(false);
+    renderFileList(); renderEditor();
+  }
+  function newDoc(parentId) {
+    var pid = normalizeParent(parentId);
+    if (pid) state.expanded[pid] = true;
+    var doc = { id: uid(), title: '未命名.md', content: '# 未命名\n\n', updatedAt: Date.now(), parentId: pid };
+    state.docs.unshift(doc);
+    state.dirty = false;
+    state.currentId = doc.id;
+    state.view = 'editor';
+    persist();
+    closeFileDrawer(false);
+    renderView(); renderFileList(); renderEditor();
+    var titleEl = $('docTitle');
+    titleEl.focus(); titleEl.select();
+    showToast(pid ? '已在「' + folderById(pid).name + '」中新建文档' : '已新建文档');
+  }
+
+  /* ===================== Folder actions ===================== */
+  function openFolderDialog(mode, folderId) {
+    var folder = folderId ? folderById(folderId) : null;
+    var dlg = $('folderDialog');
+    $('folderForm').setAttribute('data-mode', mode);
+    $('folderForm').setAttribute('data-folder', (mode === 'rename' && folder) ? folder.id : '');
+    $('folderTitle').textContent = mode === 'rename' ? '重命名文件夹' : '新建文件夹';
+    $('folderHint').textContent = mode === 'rename'
+      ? '修改名称后，其中的所有文档与子文件夹都会保留。'
+      : (folder ? '将创建在「' + folder.name + '」中，可继续在其下嵌套子文件夹。' : '将创建在最外层，可继续在其下嵌套子文件夹。');
+    $('folderName').value = mode === 'rename' && folder ? folder.name : '';
+    $('folderOk').textContent = mode === 'rename' ? '保存名称' : '创建文件夹';
+    $('folderNameErr').hidden = true; $('folderNameErr').textContent = '';
+    $('folderName').setAttribute('aria-invalid', 'false');
+    if (dlg.open) dlg.close();
+    dlg.showModal();
+    $('folderName').focus();
+    $('folderName').select();
+  }
+  function closeFolderDialog() {
+    var dlg = $('folderDialog');
+    if (dlg.open) dlg.close();
+  }
+  function validateFolderName(name, parentId, excludeId) {
+    var v = (name || '').trim();
+    if (!v) return '请填写文件夹名称。';
+    if (/[\\/:*?"<>|]/.test(v)) return '文件夹名称不能包含 \\ / : * ? " < > | 等字符。';
+    if (v === '.' || v === '..') return '名称不能为 . 或 ..。';
+    if (v.length > 40) return '名称过长，请控制在 40 个字符以内。';
+    var parent = normalizeParent(parentId);
+    var dup = state.folders.some(function (f) {
+      return f.id !== excludeId && (f.parentId || null) === parent && f.name === v;
+    });
+    if (dup) return '同级已存在同名文件夹「' + v + '」，请换一个名称。';
+    return '';
+  }
+  function submitFolderForm(ev) {
+    if (ev) ev.preventDefault();
+    var form = $('folderForm');
+    var mode = form.getAttribute('data-mode') || 'create';
+    var folderId = form.getAttribute('data-folder');
+    var existing = folderId ? folderById(folderId) : null;
+    var parentId = mode === 'rename' && existing ? existing.parentId : normalizeParent(folderId);
+    var name = $('folderName').value.trim();
+    var err = validateFolderName(name, parentId, mode === 'rename' && existing ? existing.id : null);
+    if (err) {
+      $('folderName').setAttribute('aria-invalid', 'true');
+      $('folderNameErr').textContent = err;
+      $('folderNameErr').hidden = false;
+      $('folderName').focus();
+      return;
+    }
+    closeFolderDialog();
+    if (mode === 'rename' && existing) {
+      existing.name = name;
+      persist();
+      renderFileList();
+      showToast('文件夹已重命名为「' + name + '」');
+      var rb = document.querySelector('.tree-item.is-folder[data-folder="' + existing.id + '"]');
+      if (rb) rb.focus(); else $('newFolderBtn').focus();
+      return;
+    }
+    var folder = { id: uid(), name: name, parentId: parentId };
+    state.folders.push(folder);
+    if (parentId) state.expanded[parentId] = true;
+    persist();
+    renderFileList();
+    showToast('已新建文件夹「' + name + '」');
+    var created = document.querySelector('.tree-item.is-folder[data-folder="' + folder.id + '"]');
+    if (created) created.focus(); else $('newFolderBtn').focus();
+  }
+  function toggleFolder(folderId) {
+    if (!folderById(folderId)) return;
+    state.expanded[folderId] = state.expanded[folderId] === false;
+    persist();
+    renderFileList();
+    var item = document.querySelector('.tree-item[data-folder="' + folderId + '"]');
+    if (item) item.focus();
+    else document.querySelector('.tree-toggle[data-folder="' + folderId + '"]').focus();
+  }
+
+  /* ===================== Move ===================== */
+  var moveTarget = { type: null, id: null };
+  function fillMoveTargets(excludeFolderId) {
+    var sel = $('moveTarget');
+    sel.textContent = '';
+    var rootOpt = document.createElement('option');
+    rootOpt.value = 'root';
+    rootOpt.textContent = '全部文档（最外层）';
+    sel.appendChild(rootOpt);
+    function walk(parentId, depth) {
+      childFolders(parentId).forEach(function (f) {
+        if (excludeFolderId && (f.id === excludeFolderId || isDescendantFolder(f.id, excludeFolderId))) return;
+        var opt = document.createElement('option');
+        opt.value = f.id;
+        opt.textContent = (depth ? '　'.repeat(depth) + '└ ' : '') + f.name;
+        sel.appendChild(opt);
+        walk(f.id, depth + 1);
+      });
+    }
+    walk(null, 0);
+  }
+  function openMoveDialog(type, id) {
+    var isFolder = type === 'folder';
+    var node = isFolder ? folderById(id) : docById(id);
+    if (!node) return;
+    moveTarget = { type: type, id: id };
+    fillMoveTargets(isFolder ? node.id : null);
+    var currentParent = node.parentId || null;
+    var sel = $('moveTarget');
+    var found = false;
+    Array.prototype.forEach.call(sel.options, function (o) {
+      if ((o.value === 'root' && !currentParent) || o.value === currentParent) { o.selected = true; found = true; }
+    });
+    if (!found) sel.value = 'root';
+    $('moveTitle').textContent = '移动' + (isFolder ? '文件夹' : '文档');
+    $('moveHint').textContent = isFolder
+      ? '将「' + node.name + '」及其中的全部内容移动到目标文件夹。不能移动到它自己或子文件夹。'
+      : '将「' + node.title + '」移动到目标文件夹。';
+    $('moveTargetErr').hidden = true; $('moveTargetErr').textContent = '';
+    sel.setAttribute('aria-invalid', 'false');
+    var dlg = $('moveDialog');
+    if (dlg.open) dlg.close();
+    dlg.showModal();
+    sel.focus();
+  }
+  function normalizeMoveReturn() {
+    var q = moveTarget.type === 'folder'
+      ? document.querySelector('.tree-item.is-folder[data-folder="' + moveTarget.id + '"]')
+      : document.querySelector('.tree-item.is-doc[data-id="' + moveTarget.id + '"]');
+    if (!q && moveTarget.type === 'doc') {
+      var d = docById(moveTarget.id);
+      if (d) { switchDoc(d.id); q = document.querySelector('.tree-item.is-doc[data-id="' + d.id + '"]'); }
+    }
+    return q || $('newDocBtn');
+  }
+  function closeMoveDialog() {
+    var dlg = $('moveDialog');
+    if (dlg.open) dlg.close();
+  }
+  function submitMove() {
+    var sel = $('moveTarget');
+    var dest = normalizeParent(sel.value);
+    var err = $('moveTargetErr');
+    if (moveTarget.type === 'folder') {
+      var folder = folderById(moveTarget.id);
+      if (!folder) { closeMoveDialog(); return; }
+      if (dest === folder.id || (dest && isDescendantFolder(dest, folder.id))) {
+        sel.setAttribute('aria-invalid', 'true');
+        err.textContent = '不能把文件夹移动到它自身或其子文件夹中，请选择其他位置。';
+        err.hidden = false;
+        sel.focus();
+        return;
+      }
+      if ((folder.parentId || null) === dest) {
+        closeMoveDialog();
+        showToast('文件夹已在目标位置');
+        var same = document.querySelector('.tree-item.is-folder[data-folder="' + folder.id + '"]');
+        if (same) same.focus();
+        return;
+      }
+      folder.parentId = dest;
+      if (dest) state.expanded[dest] = true;
+      persist();
+      renderFileList(); renderEditor();
+      closeMoveDialog();
+      showToast('已移动文件夹「' + folder.name + '」');
+      var moved = document.querySelector('.tree-item[data-folder="' + folder.id + '"]');
+      if (moved) moved.focus(); else $('newFolderBtn').focus();
+      return;
+    }
+    var doc = docById(moveTarget.id);
+    if (!doc) { closeMoveDialog(); return; }
+    if ((doc.parentId || null) === dest) {
+      closeMoveDialog();
+      showToast('文档已在目标位置');
+      var sameDoc = document.querySelector('.tree-item.is-doc[data-id="' + doc.id + '"]');
+      if (sameDoc) sameDoc.focus();
+      return;
+    }
+    doc.parentId = dest;
+    doc.updatedAt = Date.now();
+    if (dest) state.expanded[dest] = true;
+    persist();
+    renderFileList(); renderEditor();
+    closeMoveDialog();
+    showToast('已移动「' + doc.title + '」到' + (dest ? '「' + folderById(dest).name + '」' : '最外层'));
+    var movedDoc = document.querySelector('.tree-item[data-id="' + doc.id + '"]');
+    if (movedDoc) movedDoc.focus(); else $('newDocBtn').focus();
+  }
+  function setViewMode(mode) {
+    state.viewMode = mode;
+    applyPanesView();
+    document.querySelectorAll('[data-viewmode]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-viewmode') === mode ? 'true' : 'false');
+    });
+  }
+  function setMobileView(mode) {
+    state.mobileView = mode === 'rendered' ? 'rendered' : 'source';
+    applyPanesView();
+    renderEditor();
+  }
+  // 移动端（≤768px）只有「编辑模式」：不再提供分栏 / 仅预览布局，
+  // 而是在编辑区顶部用「Markdown 源码 / 解析预览」在两种呈现方式之间切换。
+  // 桌面端保持 分栏 / 仅编辑 / 仅预览 三种布局。
+  function applyPanesView() {
+    var panes = $('panes');
+    var mobile = isMobileViewport();
+    var rendered = mobile && state.mobileView === 'rendered';
+    panes.classList.remove('view-split', 'view-edit', 'view-preview', 'is-mobile', 'mobile-source', 'mobile-rendered');
+    panes.classList.toggle('is-mobile', mobile);
+    panes.classList.add('view-' + (mobile ? 'edit' : state.viewMode));
+    if (mobile) panes.classList.add(rendered ? 'mobile-rendered' : 'mobile-source');
+    $('paneEdit').hidden = rendered;
+    $('panePreview').hidden = !rendered;
+    // Textarea ignores the readOnly property in older WebViews; keep the attribute in sync.
+    if (rendered) $('editor').setAttribute('readonly', '');
+    else $('editor').removeAttribute('readonly');
+    document.querySelectorAll('.mobile-view-toggle [data-mobileview]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-mobileview') === (rendered ? 'rendered' : 'source') ? 'true' : 'false');
+    });
+    // 移动端切换入口是紧凑的图标分段控件（不再占满整行）。
+  }
+
+  /* ===================== Dialogs ===================== */
+  function openConfirm(opts) {
+    pendingConfirm = opts;
+    $('confirmTitle').textContent = opts.title;
+    $('confirmText').textContent = opts.text;
+    $('confirmOk').textContent = opts.okText || '确认';
+    $('confirmOk').className = 'btn ' + (opts.danger ? 'btn-danger' : 'btn-primary');
+    var dlg = $('confirmDialog');
+    if (dlg.open) { dlg.close(); }
+    dlg.showModal();
+    if (opts.danger) $('confirmCancel').focus(); else $('confirmOk').focus();
+  }
+  function closeConfirm() {
+    var dlg = $('confirmDialog');
+    if (dlg.open) dlg.close();
+  }
+  function restoreFocusAfterDialog() {
+    if (document.querySelector('dialog[open]')) return;
+    if (state.view === 'settings') {
+      var back = $('backToEditor');
+      if (back && !$('settingsView').hidden) { back.focus(); return; }
+    }
+    var cur = currentDoc();
+    var target = cur ? document.querySelector('.tree-item[data-id="' + cur.id + '"]') : null;
+    if (!target || !document.body.contains(target)) target = $('newDocBtn');
+    if (target) target.focus();
+  }
+
+  /* ===================== Validation ===================== */
+  function setFieldError(fieldId, errId, msg) {
+    var input = $(fieldId), err = $(errId);
+    if (!input || !err) return;
+    if (msg) {
+      input.setAttribute('aria-invalid', 'true');
+      err.textContent = msg;
+      err.hidden = false;
+    } else {
+      input.setAttribute('aria-invalid', 'false');
+      err.textContent = '';
+      err.hidden = true;
+    }
+  }
+  var REPO_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+  function readDraft() {
+    var rawToken = $('fToken').value.trim();
+    var prev = state.conn;
+    var keepSaved = prev && prev.tokenMask && !rawToken && prev.repo === normalizeRepo($('fRepo').value.trim());
+    return {
+      provider: state.connDraft.provider,
+      repo: normalizeRepo($('fRepo').value.trim()),
+      branch: $('fBranch').value.trim(),
+      dir: $('fPath').value.trim(),
+      token: keepSaved ? '' : rawToken,
+      tokenMask: keepSaved ? prev.tokenMask : (rawToken ? maskToken(rawToken) : '')
+    };
+  }
+  function validateField(name) {
+    var v = readDraft();
+    if (name === 'repo') {
+      if (!v.repo) return '请填写仓库地址，例如 octocat/docs。';
+      var r = v.repo.replace(/\.git$/, '').replace(/^https?:\/\/[^/]+\//, '').replace(/^git@[^:]+:/, '');
+      if (!REPO_RE.test(r)) return '仓库格式不正确，应为「用户名/仓库名」或完整仓库地址。';
+      return '';
+    }
+    if (name === 'branch') {
+      if (!v.branch) return '请填写分支名称，例如 main。';
+      if (!/^[A-Za-z0-9._\/-]+$/.test(v.branch) || v.branch.startsWith('/') || v.branch.endsWith('/')) return '分支名只能包含字母、数字、- _ . /，且不能以斜杠开头或结尾。';
+      return '';
+    }
+    if (name === 'dir') {
+      if (v.dir && (/^\/|\.\.|\\/.test(v.dir) || !/^[A-Za-z0-9._\/-]+$/.test(v.dir))) return '目录不能以斜杠开头，也不能包含 .. 或反斜杠。';
+      return '';
+    }
+    if (name === 'token') {
+      var savedMask = state.conn && state.conn.tokenMask && state.conn.repo === normalizeRepo($('fRepo').value.trim());
+      var raw = $('fToken').value.trim();
+      if (!raw && !savedMask) return '请填写访问令牌。';
+      return '';
+    }
+    return '';
+  }
+  function validateAll() {
+    var errors = [];
+    var map = { repo: ['fRepo', 'fRepoErr'], branch: ['fBranch', 'fBranchErr'], dir: ['fPath', 'fPathErr'], token: ['fToken', 'fTokenErr'] };
+    Object.keys(map).forEach(function (name) {
+      var msg = validateField(name);
+      setFieldError(map[name][0], map[name][1], msg);
+      if (msg) errors.push({ name: name, label: ({ repo: '仓库地址', branch: '分支', dir: '文档目录', token: '访问令牌' })[name], id: map[name][0] });
+    });
+    var summary = $('formSummary');
+    if (errors.length) {
+      summary.hidden = false;
+      $('formSummaryText').innerHTML = '有 ' + errors.length + ' 项需要修正：' + errors.map(function (e) {
+        return '<a href="#' + e.id + '" data-focus="' + e.id + '">' + e.label + '</a>';
+      }).join('、');
+    } else {
+      summary.hidden = true;
+    }
+    return errors;
+  }
+  function refreshTokenRequired() {
+    var saved = state.conn && state.conn.tokenMask && normalizeRepo($('fRepo').value.trim()) === state.conn.repo;
+    $('fToken').required = !saved;
+    $('fToken').placeholder = saved ? state.conn.tokenMask + '（留空沿用已保存令牌）' : '粘贴个人访问令牌';
+    $('fTokenHint').textContent = saved
+      ? '已保存令牌（' + state.conn.tokenMask + '）。留空则沿用已保存的令牌，填写新值将覆盖。'
+      : '仅需对目标仓库有读写权限。保存后只显示掩码，不再明文展示。';
+  }
+
+  /* ===================== Connection ===================== */
+  function normalizeRepo(raw) {
+    return raw.replace(/\.git$/, '').replace(/^https?:\/\/[^/]+\//, '').replace(/^git@[^:]+:/, '');
+  }
+  function revealToken() {
+    var inp = $('fToken'), btn = $('toggleToken');
+    var show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+    btn.setAttribute('aria-label', show ? '隐藏令牌' : '显示令牌');
+  }
+
+  function saveConnection() {
+    if (state.syncing) return;
+    if (state.source === 'local') { showResult('connResult', 'info', '当前为本地文件夹模式，切回远程仓库后再保存连接配置。'); return; }
+    var errors = validateAll();
+    if (errors.length) {
+      showResult('connResult', 'err', '请先修正上方 ' + errors.length + ' 处问题后再保存。');
+      var first = $(errors[0].id); if (first) first.focus();
+      return;
+    }
+    var v = readDraft();
+    var btn = $('saveConnBtn');
+    btn.disabled = true; btn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>保存中…</span>';
+    $('connResult').hidden = true;
+    setTimeout(function () {
+      var prev = state.conn;
+      var mask = v.tokenMask || (prev && prev.tokenMask ? prev.tokenMask : '');
+      state.conn = {
+        provider: v.provider,
+        repo: normalizeRepo(v.repo),
+        branch: v.branch,
+        dir: v.dir,
+        url: 'https://github.com/' + normalizeRepo(v.repo),
+        tokenMask: mask,
+        connectedAt: prev ? prev.connectedAt : Date.now()
+      };
+      state.connDraft = { provider: v.provider, repo: state.conn.repo, branch: v.branch, dir: v.dir };
+      state.token = '';
+      state.settingsSnapshot = JSON.stringify(state.connDraft);
+      $('fToken').value = '';
+      $('fToken').type = 'password';
+      $('toggleToken').setAttribute('aria-pressed', 'false');
+      persist();
+      btn.disabled = false; btn.textContent = '保存配置';
+      refreshTokenRequired();
+      renderTopbar(); renderSettings();
+      showResult('connResult', 'ok', '配置已保存：GitHub · ' + state.conn.repo + ' @ ' + state.conn.branch + '（令牌 ' + mask + '）。可点击「测试连接」验证。');
+      showToast('仓库配置已保存');
+    }, 350);
+  }
+  function testConnection() {
+    if (state.syncing) return;
+    if (state.source === 'local') { showResult('connResult', 'info', '当前为本地文件夹模式，切回远程仓库后可测试连接。'); return; }
+    var btn = $('testBtn');
+    var v = readDraft();
+    var errors = validateAll();
+    if (errors.length) {
+      showResult('connResult', 'err', '无法测试：请先修正上方 ' + errors.length + ' 处问题。');
+      var first = $(errors[0].id); if (first) first.focus();
+      return;
+    }
+    btn.disabled = true; btn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>测试中…</span>';
+    $('connResult').hidden = true;
+    setTimeout(function () {
+      var repo = normalizeRepo(v.repo);
+      var repoOk = !/fail|test-fail|不存在|错误/i.test(repo);
+      btn.disabled = false; btn.textContent = '测试连接';
+      if (repoOk) {
+        showResult('connResult', 'ok', '连接成功（模拟）：GitHub 仓库 ' + repo + ' 可访问，分支「' + v.branch + '」存在。');
+      } else {
+        showResult('connResult', 'err', '连接失败（模拟）：无法访问仓库 ' + repo + '，请检查仓库地址、分支和令牌权限。');
+      }
+    }, 600);
+  }
+  function clearConnection() {
+    if (state.source === 'local') { showToast('当前为本地文件夹模式，无需断开仓库'); return; }
+    if (!state.conn) { showToast('当前没有已连接的仓库'); return; }
+    openConfirm({
+      title: '断开并清除配置',
+      text: '将清除已保存的仓库配置与令牌掩码，文档本身不受影响。',
+      okText: '确认清除',
+      danger: true,
+      onOk: function () {
+        state.conn = null; state.token = '';
+        state.connDraft = { provider: state.connDraft.provider, repo: '', branch: 'main', dir: 'docs' };
+        state.settingsSnapshot = null;
+        persist();
+        renderTopbar(); renderSettings();
+        showResult('connResult', 'info', '已断开连接并清除仓库配置。');
+        $('fRepo').focus();
+        setTimeout(restoreFocusAfterDialog, 0);
+      },
+      onCancel: function () { setTimeout(restoreFocusAfterDialog, 0); }
+    });
+  }
+
+  /* ===================== Sync (simulated) ===================== */
+  function addLog(ok, title, msg) {
+    state.logs.unshift({ at: Date.now(), ok: ok, title: title, msg: msg });
+    state.logs = state.logs.slice(0, 30);
+    persist();
+    renderLogs();
+  }
+  function setSyncing(on, label) {
+    if (state.source === 'local' && on) return;
+    state.syncing = on;
+    $('pullBtn').disabled = on || !state.conn;
+    $('pushBtn').disabled = on || !state.conn;
+    $('docPullBtn').disabled = on || !state.conn;
+    $('docPushBtn').disabled = on || !state.conn;
+    $('pullBtn').innerHTML = on && label === 'pull' ? '<span class="spinner" aria-hidden="true"></span><span>拉取中…</span>' : '<svg class="od-icon icon-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>拉取更新</span>';
+    $('pushBtn').innerHTML = on && label === 'push' ? '<span class="spinner" aria-hidden="true"></span><span>推送中…</span>' : '<svg class="od-icon icon-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></svg><span>推送更改</span>';
+    renderTopbar();
+  }
+  function hasUnsynced() {
+    if (state.source === 'local') return false;
+    if (!state.conn || !state.conn.connectedAt) return false;
+    return state.lastSync === null || currentDocDirty() || state.dirty;
+  }
+  function currentDocDirty() { return state.dirty; }
+  function openConflictDialog(docs) {
+    var ul = $('conflictList');
+    ul.textContent = '';
+    docs.forEach(function (d) { var li = document.createElement('li'); li.textContent = d.title + '（本地与远端同时修改）'; ul.appendChild(li); });
+    var dlg = $('conflictDialog');
+    if (dlg.open) dlg.close();
+    dlg.showModal();
+    $('conflictCancel').focus();
+  }
+  function closeConflictDialog() { var dlg = $('conflictDialog'); if (dlg.open) dlg.close(); }
+
+  var pendingConflict = null;
+  function doPull() {
+    if (state.syncing) return;
+    if (state.source === 'local') { showResult('syncResult', 'info', '当前为本地文件夹模式，切回远程仓库后再拉取更新。'); return; }
+    if (!state.conn) { showResult('syncResult', 'err', '请先保存仓库配置并连接。'); return; }
+    if (state.dirty && currentDoc()) saveDoc(true);
+    setSyncing(true, 'pull');
+    $('syncResult').hidden = true;
+    setTimeout(function () {
+      var repo = state.conn.repo;
+      if (/fail|错误|不存在/i.test(repo)) {
+        setSyncing(false);
+        addLog(false, '拉取', '无法访问 ' + repo + ' 的远端分支 ' + state.conn.branch);
+        showResult('syncResult', 'err', '拉取失败（模拟）：无法访问 ' + repo + ' 的 ' + state.conn.branch + ' 分支，请检查连接配置。');
+        return;
+      }
+      var localDirty = state.dirty || (state.lastSync !== null && state.savedAt && state.savedAt > state.lastSync);
+      if (localDirty) {
+        // 模拟远端与本地同时改动 → 冲突（仅未同步的文档）
+        pendingConflict = state.docs.slice(0, Math.min(2, state.docs.length));
+        setSyncing(false);
+        openConflictDialog(pendingConflict);
+        return;
+      }
+      // 模拟拉取到一篇远端文档（仅当不存在时），放入与本地目录对应的文件夹
+      var remoteTitle = '团队公约.md';
+      if (!state.docs.some(function (d) { return d.title === remoteTitle; })) {
+        var folderName = state.conn && state.conn.dir ? state.conn.dir : '使用指南';
+        var guideFolder = state.folders.filter(function (f) { return !f.parentId && f.name === folderName; })[0];
+        if (!guideFolder) {
+          guideFolder = { id: uid(), name: folderName, parentId: null };
+          state.folders.push(guideFolder);
+        }
+        state.expanded[guideFolder.id] = true;
+        state.docs.push({
+          id: 'r-' + uid(), title: remoteTitle, updatedAt: Date.now(), parentId: guideFolder.id,
+          content: '# 团队公约\n\n> 本文档来自远端仓库（模拟）。\n\n## 文档规范\n\n- 标题使用一级标题，章节使用二级标题\n- 提交前先在预览中检查排版\n- 每篇文档控制在 3000 字以内\n'
+        });
+      }
+      state.lastSync = Date.now();
+      state.dirty = false;
+      persist();
+      setSyncing(false);
+      renderFileList(); renderEditor();
+      addLog(true, '拉取', '已从 ' + repo + ' @ ' + state.conn.branch + ' 获取最新内容（模拟）');
+      renderSettings();
+      showResult('syncResult', 'ok', '拉取完成（模拟）：已更新 ' + state.docs.length + ' 篇文档，远端无其他变更。');
+      showToast('拉取完成');
+    }, 800);
+  }
+  function doPush() {
+    if (state.syncing) return;
+    if (state.source === 'local') { showResult('syncResult', 'info', '当前为本地文件夹模式，切回远程仓库后再推送更改。'); return; }
+    if (!state.conn) { showResult('syncResult', 'err', '请先保存仓库配置并连接。'); return; }
+    if (state.dirty) saveDoc(true);
+    setSyncing(true, 'push');
+    $('syncResult').hidden = true;
+    setTimeout(function () {
+      var repo = state.conn.repo;
+      if (/fail|错误|不存在/i.test(repo)) {
+        setSyncing(false);
+        addLog(false, '推送', '推送被拒绝：令牌没有 ' + repo + ' 的写入权限');
+        showResult('syncResult', 'err', '推送失败（模拟）：令牌没有对 ' + repo + ' 的写入权限，请更换具备写权限的令牌。');
+        return;
+      }
+      state.lastSync = Date.now();
+      persist();
+      setSyncing(false);
+      renderTopbar(); renderSettings();
+      addLog(true, '推送', '已推送 ' + state.docs.length + ' 篇文档到 ' + repo + ' @ ' + state.conn.branch + '（模拟）');
+      showResult('syncResult', 'ok', '推送完成（模拟）：' + state.docs.length + ' 篇文档已同步到 ' + repo + ' 的 ' + state.conn.branch + ' 分支。');
+      showToast('推送完成');
+    }, 900);
+  }
+
+/* ===================== Context menu ===================== */
+var contextMenu = null;      // 当前打开的菜单节点
+var contextTarget = null;    // { type: 'folder' | 'doc', id }
+var contextTrigger = null;   // 打开菜单的触发元素，用于关闭后恢复焦点
+var longPressTimer = null;
+var suppressClickUntil = 0;
+var LONG_PRESS_MS = 520;
+
+function isNativeControl(target) {
+  return !!(target && target.closest && target.closest('input, textarea, select, a, [contenteditable="true"]'));
+}
+
+/* 从树行推导操作对象：支持行内 ⋮ 按钮、文件夹按钮、文档按钮，以及行内任意位置（含图标） */
+function resolveTreeNode(target) {
+  if (!target || !target.closest) return null;
+  var more = target.closest('.tree-more');
+  if (more) {
+    var kind = more.getAttribute('data-action') === 'folder' ? 'folder' : 'doc';
+    return kind === 'folder'
+      ? { type: 'folder', folder: more.getAttribute('data-folder') || null, id: null }
+      : { type: 'doc', id: more.getAttribute('data-id') || null, folder: null };
+  }
+  var item = target.closest('.tree-item');
+  if (item) {
+    if (item.classList.contains('is-folder')) return { type: 'folder', folder: item.getAttribute('data-folder') };
+    if (item.classList.contains('is-doc')) return { type: 'doc', id: item.getAttribute('data-id') };
+  }
+  return null;
+}
+
+function closeContextMenu(restoreFocus) {
+  if (!contextMenu) { contextTarget = null; contextTrigger = null; return; }
+  var node = contextMenu;
+  contextMenu = null;
+  if (node.parentNode) node.parentNode.removeChild(node);
+  // 归还菜单触发按钮的 aria-expanded 与高亮
+  var expanded = document.querySelectorAll('.tree-more[aria-expanded="true"]');
+  Array.prototype.forEach.call(expanded, function (b) { b.setAttribute('aria-expanded', 'false'); });
+  var marked = document.querySelectorAll('.tree-item.is-context, .tree-more.is-context, .tree-toggle.is-context');
+  Array.prototype.forEach.call(marked, function (n) { n.classList.remove('is-context'); });
+  var trigger = contextTrigger;
+  contextTarget = null;
+  contextTrigger = null;
+  if (trigger && trigger.classList && trigger.classList.contains('tree-more')) trigger.setAttribute('aria-expanded', 'false');
+  if (restoreFocus && trigger && document.body.contains(trigger)) {
+    try { trigger.focus(); } catch (e) {}
+  }
+}
+
+function positionContextMenu(menu, x, y) {
+  menu.hidden = false;
+  menu.style.left = '0px';
+  menu.style.top = '0px';
+  var rect = menu.getBoundingClientRect();
+  var vw = window.innerWidth || document.documentElement.clientWidth;
+  var vh = window.innerHeight || document.documentElement.clientHeight;
+  var left = Math.min(x, vw - rect.width - 8);
+  var top = Math.min(y, vh - rect.height - 8);
+  menu.style.left = Math.max(8, Math.round(left)) + 'px';
+  menu.style.top = Math.max(8, Math.round(top)) + 'px';
+}
+
+function openContextAt(kind, id, x, y, trigger, anchorEl) {
+  closeContextMenu(false);
+  var menu = document.createElement('div');
+  menu.className = 'context-menu';
+  menu.setAttribute('role', 'menu');
+  menu.hidden = true;
+  menu.setAttribute('data-ctx-type', kind);
+  menu.setAttribute('data-ctx-id', id || '');
+  if (kind === 'folder') menu.setAttribute('aria-label', '文件夹操作');
+  else if (kind === 'doc') menu.setAttribute('aria-label', '文档操作');
+  else menu.setAttribute('aria-label', '新建操作');
+  var hasAny = false;
+  function addItem(action, label, icon, danger) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'cm-item' + (danger ? ' danger' : '');
+    b.setAttribute('role', 'menuitem');
+    b.setAttribute('data-cm-action', action);
+    b.setAttribute('data-id', id || '');
+    if (icon) {
+      var ic = iconSvg(icon);
+      ic.setAttribute('class', 'od-icon cm-icon');
+      ic.setAttribute('aria-hidden', 'true');
+      b.appendChild(ic);
+    }
+    var span = document.createElement('span');
+    span.textContent = label;
+    b.appendChild(span);
+    menu.appendChild(b);
+    hasAny = true;
+  }
+  function addSeparator() {
+    if (!hasAny) return;
+    var sep = document.createElement('hr');
+    sep.className = 'cm-sep';
+    menu.appendChild(sep);
+  }
+  if (kind === 'folder') {
+    var folder = folderById(id);
+    if (!folder) return;
+    var head = document.createElement('span');
+    head.className = 'cm-head od-truncate';
+    head.textContent = folder.name;
+    menu.appendChild(head);
+    addItem('new-doc-in', '在此新建文档', ICON_PLUS);
+    addItem('new-folder-in', '在此新建文件夹', ICON_FOLDER);
+    addSeparator();
+    addItem('rename-folder', '重命名', ICON_PENCIL);
+    addItem('move-folder', '移动到…', ICON_MOVE);
+  } else if (kind === 'doc') {
+    var doc = docById(id);
+    if (!doc) return;
+    var head2 = document.createElement('span');
+    head2.className = 'cm-head od-truncate';
+    head2.textContent = doc.title;
+    menu.appendChild(head2);
+    addItem('rename-doc', '重命名', ICON_PENCIL);
+    addItem('move-doc', '移动到…', ICON_MOVE);
+  } else {
+    addItem('new-doc-root', '新建文档', ICON_PLUS);
+    addItem('new-folder-root', '新建文件夹', ICON_FOLDER);
+  }
+  document.body.appendChild(menu);
+  contextMenu = menu;
+  contextTarget = { type: kind, id: id || null };
+  contextTrigger = trigger || null;
+  if (trigger && trigger.classList && trigger.classList.contains('tree-more')) trigger.setAttribute('aria-expanded', 'true');
+  positionContextMenu(menu, x, y);
+  var first = menu.querySelector('.cm-item');
+  if (first) { try { first.focus(); } catch (e2) {} }
+  // 标记被操作的行节点（视觉反馈）
+  var rows = document.querySelectorAll('.tree-item.is-context');
+  Array.prototype.forEach.call(rows, function (n) { n.classList.remove('is-context'); });
+  if (anchorEl && anchorEl.classList && anchorEl.classList.contains('tree-item')) anchorEl.classList.add('is-context');
+}
+
+function openContextFromElement(target, x, y) {
+  var node = resolveTreeNode(target);
+  var row = node ? (node.type === 'folder' ? document.querySelector('.tree-item.is-folder[data-folder="' + node.folder + '"]') : document.querySelector('.tree-item.is-doc[data-id="' + node.id + '"]')) : null;
+  if (!node) {
+    var empty = target && target.closest ? target.closest('#fileList') : null;
+    if (!empty) return;
+    openContextAt('empty', null, x, y, null, null);
+    return;
+  }
+  if (node.type === 'folder') openContextAt('folder', node.folder, x, y, row || null, row || null);
+  else openContextAt('doc', node.id, x, y, row || null, row || null);
+}
+
+function runContextAction(action, id) {
+  if (action === 'new-doc-in') { closeContextMenu(false); newDoc(id); }
+  else if (action === 'new-folder-in') { closeContextMenu(false); openFolderDialog('create', id); }
+  else if (action === 'rename-folder') { closeContextMenu(false); openFolderDialog('rename', id); }
+  else if (action === 'move-folder') { closeContextMenu(false); openMoveDialog('folder', id); }
+  else if (action === 'rename-doc') {
+    closeContextMenu(false);
+    switchDoc(id);
+    var t = $('docTitle'); if (t) { t.focus(); t.select(); }
+  }
+  else if (action === 'move-doc') { closeContextMenu(false); openMoveDialog('doc', id); }
+  else if (action === 'new-doc-root') { closeContextMenu(false); newDoc(null); }
+  else if (action === 'new-folder-root') { closeContextMenu(false); openFolderDialog('create', null); }
+}
+
+/* 菜单内的键盘操作：上下移动、Home/End、Esc 关闭并归还焦点 */
+function handleContextKeydown(e) {
+  if (!contextMenu) return;
+  var items = Array.prototype.slice.call(contextMenu.querySelectorAll('.cm-item'));
+  var idx = items.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown') { e.preventDefault(); var n = items[(idx + 1) % items.length]; if (n) n.focus(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); var p = items[(idx - 1 + items.length) % items.length]; if (p) p.focus(); }
+  else if (e.key === 'Home') { e.preventDefault(); if (items[0]) items[0].focus(); }
+  else if (e.key === 'End') { e.preventDefault(); if (items[items.length - 1]) items[items.length - 1].focus(); }
+  else if (e.key === 'Escape') { e.preventDefault(); closeContextMenu(true); }
+  else if (e.key === 'Tab') { e.preventDefault(); }
+}
+
+/* 由行内 ⋮ 按钮或键盘触发菜单（定位到该按钮下方） */
+function openMenuFromMore(btn) {
+  var node = resolveTreeNode(btn);
+  if (!node) return;
+  var rect = btn.getBoundingClientRect();
+  var row = btn.closest('.tree-row');
+  var anchor = node.type === 'doc' ? (row ? row.querySelector('.tree-item.is-doc') : null) : (row ? row.querySelector('.tree-item.is-folder') : null);
+  openContextAt(node.type, node.type === 'folder' ? node.folder : node.id, rect.left, rect.bottom + 4, btn, anchor);
+}
+
+/* ===================== Bind: context menu + gestures ===================== */
+function bindContextMenu() {
+  var list = $('fileList');
+  if (!list) return;
+  // 右键
+  list.addEventListener('contextmenu', function (e) {
+    var target = e.target;
+    if (isNativeControl(target)) return;
+    var node = resolveTreeNode(target);
+    if (!node) {
+      // 空白区域：仅在文件列表区域内触发"新建"，避免误吞页面其他右键
+      if (!target.closest('#fileList')) return;
+      e.preventDefault();
+      openContextAt('empty', null, e.clientX, e.clientY, null, null);
+      return;
+    }
+    e.preventDefault();
+    openContextFromElement(target, e.clientX, e.clientY);
+  });
+  // 行内 ⋮ 按钮
+  list.addEventListener('click', function (e) {
+    var more = e.target.closest('.tree-more');
+    if (!more) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (contextMenu && contextTrigger === more) { closeContextMenu(false); return; }
+    openMenuFromMore(more);
+  });
+  // 键盘：在树节点上按 ContextMenu 键 / Shift+F10 打开同一菜单；⋮ 按钮上按 Enter/Space 等同点击
+  list.addEventListener('keydown', function (e) {
+    var more = e.target.closest('.tree-more');
+    if (more && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      if (contextMenu && contextTrigger === more) { closeContextMenu(true); return; }
+      openMenuFromMore(more);
+      return;
+    }
+    var item = e.target.closest('.tree-item');
+    if (!item) return;
+    if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) {
+      e.preventDefault();
+      var kind = item.classList.contains('is-folder') ? 'folder' : 'doc';
+      var id = kind === 'folder' ? item.getAttribute('data-folder') : item.getAttribute('data-id');
+      var r = item.getBoundingClientRect();
+      openContextAt(kind, id, r.left + 24, r.bottom + 2, item, item);
+    }
+  });
+  // 长按（触屏）呼出菜单：不干扰滑动滚动
+  list.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse') return;
+    var node = resolveTreeNode(e.target);
+    if (!node) return;
+    var startX = e.clientX, startY = e.clientY, target = e.target;
+    clearTimeout(longPressTimer);
+    longPressTimer = setTimeout(function () {
+      suppressClickUntil = Date.now() + 700;
+      openContextFromElement(target, startX, startY);
+    }, LONG_PRESS_MS);
+    function cancel() {
+      clearTimeout(longPressTimer);
+      list.removeEventListener('pointermove', onMove);
+      list.removeEventListener('pointerup', cancel);
+      list.removeEventListener('pointercancel', cancel);
+    }
+    function onMove(ev) {
+      if (Math.abs(ev.clientX - startX) > 10 || Math.abs(ev.clientY - startY) > 10) cancel();
+    }
+    list.addEventListener('pointermove', onMove, { passive: true });
+    list.addEventListener('pointerup', cancel);
+    list.addEventListener('pointercancel', cancel);
+  });
+
+  // 菜单项点击（委托到 body，菜单可能挂在 body 上）
+  document.addEventListener('click', function (e) {
+    var item = e.target.closest('.cm-item');
+    if (item && contextMenu && contextMenu.contains(item)) {
+      e.preventDefault();
+      runContextAction(item.getAttribute('data-cm-action'), item.getAttribute('data-id') || null);
+      return;
+    }
+    if (contextMenu && !contextMenu.contains(e.target)) closeContextMenu(false);
+  });
+  // 点击菜单以外的任何地方 / 滚动 / 缩放 / 切换视图 关闭菜单
+  document.addEventListener('mousedown', function (e) {
+    if (contextMenu && !contextMenu.contains(e.target)) closeContextMenu(false);
+  }, true);
+  window.addEventListener('resize', function () { if (contextMenu) closeContextMenu(false); });
+  window.addEventListener('blur', function () { if (contextMenu) closeContextMenu(false); });
+  // 在菜单滚动容器内滚动时也关闭（避免菜单与行错位）
+  document.addEventListener('scroll', function (e) {
+    if (contextMenu && !(e.target && contextMenu.contains(e.target))) closeContextMenu(false);
+  }, true);
+  document.addEventListener('keydown', handleContextKeydown, true);
+}
+
+  /* ===================== Events ===================== */
+  function bind() {
+    // File tree (delegated) — 行内只保留折叠/打开，其余操作进右键菜单
+    $('fileList').addEventListener('click', function (e) {
+      if (e.target.closest('.tree-more')) return; // 菜单按钮由 bindContextMenu 处理
+      if (Date.now() < suppressClickUntil) { e.preventDefault(); return; }
+      var item = e.target.closest('.tree-item');
+      if (!item) return;
+      if (item.classList.contains('is-folder')) toggleFolder(item.getAttribute('data-folder'));
+      else switchDoc(item.getAttribute('data-id'));
+    });
+    bindContextMenu();
+    $('newDocBtn').addEventListener('click', function () { newDoc(null); });
+    $('newFolderBtn').addEventListener('click', function () { openFolderDialog('create', null); });
+    $('docPullBtn').addEventListener('click', doPull);
+    $('docPushBtn').addEventListener('click', doPush);
+
+    // Folder dialog
+    $('folderForm').addEventListener('submit', submitFolderForm);
+    $('folderCancel').addEventListener('click', function () {
+      closeFolderDialog();
+      if (state.view === 'settings') return;
+      setTimeout(function () { var f = document.querySelector('.tree-item[aria-current="true"]') || $('newFolderBtn'); if (f) f.focus(); }, 0);
+    });
+    $('folderName').addEventListener('input', function () {
+      if ($('folderName').getAttribute('aria-invalid') === 'true') {
+        $('folderName').setAttribute('aria-invalid', 'false');
+        $('folderNameErr').hidden = true; $('folderNameErr').textContent = '';
+      }
+    });
+    $('folderDialog').addEventListener('cancel', function (ev) {
+      if (ev) ev.preventDefault();
+      closeFolderDialog();
+      setTimeout(function () { var f = $('newFolderBtn'); if (f) f.focus(); }, 0);
+    });
+
+    // Move dialog
+    $('moveOk').addEventListener('click', submitMove);
+    $('moveCancel').addEventListener('click', function () {
+      closeMoveDialog();
+      var t = normalizeMoveReturn();
+      if (t) t.focus();
+    });
+    $('moveDialog').addEventListener('cancel', function (ev) {
+      if (ev) ev.preventDefault();
+      closeMoveDialog();
+      var t = normalizeMoveReturn();
+      if (t) t.focus();
+    });
+
+    // Title & editor
+    $('docTitle').addEventListener('input', function () {
+      var doc = currentDoc(); if (!doc) return;
+      doc.title = $('docTitle').value.trim() || '未命名.md';
+      doc.updatedAt = Date.now();
+      markDirty();
+      // 列表标题同步
+      renderFileList();
+    });
+    $('docTitle').addEventListener('blur', function () {
+      if (!$('docTitle').value.trim()) { $('docTitle').value = '未命名.md'; var d = currentDoc(); if (d) d.title = '未命名.md'; renderFileList(); }
+    });
+    $('docTitle').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('editor').focus(); } });
+    $('editor').addEventListener('input', function () {
+      var doc = currentDoc(); if (!doc) return;
+      doc.content = $('editor').value;
+      doc.updatedAt = Date.now();
+      markDirty();
+      renderPreview();
+    });
+    $('editor').addEventListener('keydown', function (e) {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        var ta = $('editor'), s = ta.selectionStart, en = ta.selectionEnd;
+        ta.value = ta.value.slice(0, s) + '  ' + ta.value.slice(en);
+        ta.selectionStart = ta.selectionEnd = s + 2;
+        ta.dispatchEvent(new Event('input'));
+      }
+    });
+
+    // View mode
+    document.querySelectorAll('[data-viewmode]').forEach(function (b) {
+      b.addEventListener('click', function () { setViewMode(b.getAttribute('data-viewmode')); });
+    });
+    // Mobile: only one edit mode; switch how content is displayed while editing
+    document.querySelectorAll('[data-mobileview]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var mode = b.getAttribute('data-mobileview');
+        setMobileView(mode);
+        // 切回 Markdown 源码时把光标放回编辑区，方便继续输入
+        setTimeout(function () { if (mode === 'source' && !$('editor').disabled) $('editor').focus(); }, 0);
+      });
+    });
+    var viewMedia = window.matchMedia ? window.matchMedia('(max-width: 768px)') : null;
+    if (viewMedia) {
+      var onViewMediaChange = function () { applyPanesView(); if (state.view === 'editor') renderEditor(); };
+      if (viewMedia.addEventListener) viewMedia.addEventListener('change', onViewMediaChange);
+      else if (viewMedia.addListener) viewMedia.addListener(onViewMediaChange);
+    }
+
+    // Navigation
+    $('navSettings').addEventListener('click', function () {
+      if (state.view === 'settings') { state.view = 'editor'; }
+      else {
+        // 同步草稿与已保存配置
+        if (state.conn) state.connDraft = { provider: state.conn.provider, repo: state.conn.repo, branch: state.conn.branch, dir: state.conn.dir };
+        state.view = 'settings';
+      }
+      renderView();
+      if (state.view === 'editor') { var f = document.querySelector('.tree-item[aria-current="true"]') || $('newDocBtn'); if (f) f.focus(); }
+      else { focusSettingsPrimary(); }
+    });
+    function focusSettingsPrimary() {
+      if (state.source === 'local') {
+        var pick = (state.localDir || state.pendingLocal) ? $('saveLocalBtn') : $('pickFolderBtn');
+        if (pick) pick.focus();
+      } else {
+        var repo = $('fRepo'); if (repo) repo.focus();
+      }
+    }
+    $('stSync').addEventListener('click', function () { state.view = 'settings'; renderView(); focusSettingsPrimary(); });
+    $('repoChip').addEventListener('click', function () { state.view = 'settings'; renderView(); focusSettingsPrimary(); });
+    $('backToEditor').addEventListener('click', function () {
+      state.view = 'editor'; renderView();
+      var f = document.querySelector('.tree-item[aria-current="true"]') || $('newDocBtn'); if (f) f.focus();
+    });
+    $('openFilesBtn').addEventListener('click', function () { openFileDrawer(true); });
+    $('closeFilesBtn').addEventListener('click', function () { closeFileDrawer(true); });
+    $('backToFilesBtn').addEventListener('click', function () { openFileDrawer(true); });
+    $('drawerBackdrop').addEventListener('click', function () { closeFileDrawer(true); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && state.drawerOpen) { closeFileDrawer(true); } });
+    window.addEventListener('resize', function () { if (!isMobileViewport() && state.drawerOpen) closeFileDrawer(false); });
+
+    // Workspace source switcher
+    document.querySelectorAll('.seg-source [data-source]').forEach(function (b) {
+      b.addEventListener('click', function () { setWorkspaceSource(b.getAttribute('data-source')); });
+    });
+    $('pickFolderBtn').addEventListener('click', chooseLocalFolder);
+    $('folderInput').addEventListener('change', handleFolderInput);
+    $('saveLocalBtn').addEventListener('click', useLocalFolder);
+    $('clearLocalBtn').addEventListener('click', clearLocalFolder);
+    // Provider segmented
+    document.querySelectorAll('.seg-provider button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.connDraft.provider = b.getAttribute('data-provider');
+        document.querySelectorAll('.seg-provider button').forEach(function (x) {
+          x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+        });
+      });
+    });
+
+    // Validation on blur
+    [['fRepo', 'repo', 'fRepoErr'], ['fBranch', 'branch', 'fBranchErr'], ['fPath', 'dir', 'fPathErr'], ['fToken', 'token', 'fTokenErr']].forEach(function (t) {
+      $(t[0]).addEventListener('blur', function () { setFieldError(t[0], t[2], validateField(t[1])); });
+      $(t[0]).addEventListener('input', function () {
+        if ($(t[0]).getAttribute('aria-invalid') === 'true') setFieldError(t[0], t[2], validateField(t[1]));
+        if (t[0] === 'fRepo') refreshTokenRequired();
+      });
+    });
+    $('fRepo').addEventListener('input', refreshTokenRequired);
+    $('toggleToken').addEventListener('click', revealToken);
+    $('connForm').addEventListener('submit', function (e) { e.preventDefault(); saveConnection(); });
+    $('testBtn').addEventListener('click', testConnection);
+    $('clearConnBtn').addEventListener('click', clearConnection);
+    $('formSummary').addEventListener('click', function (e) {
+      var a = e.target.closest('a[data-focus]');
+      if (a) { e.preventDefault(); var el = $(a.getAttribute('data-focus')); if (el) el.focus(); }
+    });
+
+    // Sync actions
+    $('pullBtn').addEventListener('click', doPull);
+    $('pushBtn').addEventListener('click', doPush);
+
+    // Confirm dialog
+    $('confirmCancel').addEventListener('click', function () {
+      var cancelCb = pendingConfirm && pendingConfirm.onCancel;
+      pendingConfirm = null;
+      closeConfirm();
+      if (typeof cancelCb === 'function') cancelCb();
+    });
+    $('confirmOk').addEventListener('click', function () {
+      var cb = pendingConfirm && pendingConfirm.onOk;
+      pendingConfirm = null;
+      closeConfirm();
+      if (typeof cb === 'function') cb();
+    });
+    $('confirmDialog').addEventListener('cancel', function (ev) {
+      if (ev) ev.preventDefault();
+      var cancelCb = pendingConfirm && pendingConfirm.onCancel;
+      pendingConfirm = null;
+      closeConfirm();
+      if (typeof cancelCb === 'function') cancelCb();
+    });
+
+    // Conflict dialog
+    $('conflictCancel').addEventListener('click', function () {
+      closeConflictDialog();
+      pendingConflict = null;
+      showResult('syncResult', 'info', '已取消本次拉取，本地与远端均未改动。');
+      restoreFocusAfterDialog();
+    });
+    $('conflictRemote').addEventListener('click', function () {
+      closeConflictDialog();
+      var docs = pendingConflict || [];
+      pendingConflict = null;
+      if (docs.length) {
+        docs.forEach(function (d) {
+          d.content = '# ' + d.title.replace(/\.md$/, '') + '\n\n> 已采用远端版本（模拟）。\n\n此内容由远端覆盖，本地修改已丢弃。\n';
+          d.updatedAt = Date.now();
+        });
+        state.dirty = false;
+        state.lastSync = Date.now();
+        persist();
+        renderFileList(); renderEditor();
+        setSyncing(false);
+        renderSettings();
+        addLog(true, '拉取', '已采用远端版本：' + docs.map(function (d) { return d.title; }).join('、') + '（模拟）');
+        showResult('syncResult', 'ok', '已采用远端版本并覆盖本地修改。');
+      }
+      restoreFocusAfterDialog();
+    });
+    $('conflictLocal').addEventListener('click', function () {
+      closeConflictDialog();
+      var docs = pendingConflict || [];
+      pendingConflict = null;
+      if (docs.length) {
+        var titles = docs.map(function (d) { return d.title; });
+        state.lastSync = Date.now();
+        persist();
+        setSyncing(false);
+        renderSettings();
+        addLog(true, '推送', '冲突处理：保留本地修改 ' + titles.join('、') + ' 并推送（模拟）');
+        showResult('syncResult', 'ok', '已保留本地修改并推送到远端（模拟）：' + titles.join('、') + '。');
+      }
+      restoreFocusAfterDialog();
+    });
+    $('conflictDialog').addEventListener('cancel', function (ev) {
+      if (ev) ev.preventDefault();
+      closeConflictDialog();
+      pendingConflict = null;
+      showResult('syncResult', 'info', '已取消本次拉取，本地与远端均未改动。');
+      restoreFocusAfterDialog();
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', function (e) {
+      var mod = e.metaKey || e.ctrlKey;
+      if (mod && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        if (state.view === 'editor') saveDoc(); else if (state.view === 'settings') saveConnection();
+      }
+    });
+    // 离开前提醒未保存
+    window.addEventListener('beforeunload', function (e) {
+      if (state.dirty) { e.preventDefault(); e.returnValue = ''; }
+    });
+  }
+
+  /* ===================== Host hooks ===================== */
+  window.oneTypeHost = {
+    // 原生返回键 / 手势：优先关闭上下文菜单、确认弹窗、冲突弹窗，其次关闭抽屉或设置页/退出编辑
+    backRequest: function () {
+      var confirmDlg = $('confirmDialog');
+      if (confirmDlg && confirmDlg.open) { $('confirmCancel').click(); return 'dialog'; }
+      var conflict = $('conflictDialog');
+      if (conflict && conflict.open) { $('conflictCancel').click(); return 'dialog'; }
+      var folderDlg = $('folderDialog');
+      if (folderDlg && folderDlg.open) { closeFolderDialog(); return 'dialog'; }
+      var moveDlg = $('moveDialog');
+      if (moveDlg && moveDlg.open) { closeMoveDialog(); return 'dialog'; }
+      if (typeof contextMenu !== 'undefined' && contextMenu) { closeContextMenu(false); return 'menu'; }
+      if (state.drawerOpen) { closeFileDrawer(true); return 'drawer'; }
+      if (state.view === 'settings') { $('backToEditor').click(); return 'settings'; }
+      if (isMobileViewport()) { openFileDrawer(false); return 'editor'; }
+      return 'none';
+    },
+    hasNativeBridge: isNativeHost
+  };
+
+  /* ===================== Init ===================== */
+  function init() {
+    loadState();
+    bind();
+    setViewMode(state.viewMode);
+    applyPanesView();
+    renderView();
+    renderFileList();
+    renderEditor();
+    renderTopbar();
+    if (isMobileViewport()) openFileDrawer(false);
+  }
+  init();
+})();
+</script>
+</body>
+</html>

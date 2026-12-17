@@ -1,0 +1,13 @@
+/* 原型抽取的样式：布局工具层 + Apple 风格主样式（由 scripts/build-prototype.mjs 生成） */
+@import './generated/prototype-layout.css';
+@import './generated/prototype.css';
+/* Markdown 预览排版：排在 generated 样式之后，覆盖其中的 .preview 规则 */
+@import './styles/preview.css';
+/* 顶部栏与红绿灯同一行：排在 generated 样式之后覆盖 .topbar 的高度与左侧留白 */
+@import './styles/titlebar.css';
+/* 拉取 / 推送过程面板 */
+@import './styles/sync-progress.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

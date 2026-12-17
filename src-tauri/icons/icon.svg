@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <!-- 深色底：与应用内 oT 品牌标一致（#1d1d1f） -->
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2e2e31"/>
+      <stop offset="1" stop-color="#121214"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.12"/>
+      <stop offset="0.45" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <!-- 蓝色强调色：取自应用主色 #0071e3 的亮化版本，保证深色底上的对比 -->
+    <linearGradient id="blue" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#4aa8ff"/>
+      <stop offset="1" stop-color="#0a6ee0"/>
+    </linearGradient>
+    <linearGradient id="mark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e4e6ec"/>
+    </linearGradient>
+    <filter id="lift" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <!-- macOS 图标网格：824px 方体，圆角约 186 -->
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#bg)"/>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#sheen)"/>
+  <rect x="101.5" y="101.5" width="821" height="821" rx="184.5" fill="none" stroke="#ffffff" stroke-opacity="0.07" stroke-width="3"/>
+
+  <g filter="url(#lift)">
+    <!-- 小写 o：蓝色圆环，外径 290（x 高度），线宽 72 -->
+    <circle cx="348" cy="589" r="109" fill="none" stroke="url(#blue)" stroke-width="72"/>
+
+    <!-- 大写 T：与 o 共享基线 y=734，笔画粗细同为 72 -->
+    <rect x="521" y="294" width="300" height="72" rx="36" fill="url(#mark)"/>
+    <!-- 竖干：顶部平齐横杠上沿，底部圆角 -->
+    <path d="M635 294 H707 V698 A36 36 0 0 1 635 698 Z" fill="url(#mark)"/>
+  </g>
+</svg>

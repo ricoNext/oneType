@@ -1,0 +1,20 @@
+/*
+ * 顶部栏与 macOS 红绿灯同一行（标题栏为 Overlay，内容延伸到窗口顶部）。
+ * 左侧留出红绿灯的空间；高度与红绿灯（trafficLightPosition）垂直对齐。
+ */
+.topbar {
+  height: 52px;
+  padding-left: 84px; /* 红绿灯占用的宽度 */
+  padding-right: var(--sp-5);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* 顶部品牌标：应用图标（PNG 自带圆角与透明边距，故放大并取消原圆角裁切） */
+.topbar .brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 0;
+  object-fit: contain;
+  flex: none;
+}
